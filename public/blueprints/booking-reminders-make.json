@@ -1,0 +1,245 @@
+{
+  "name": "Booking reminders + stock alert (DEMO)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "restore": {
+          "parameters": {
+            "hook": {
+              "label": "Choose or create a webhook"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "module": "email:ActionSendEmail",
+              "version": 7,
+              "parameters": {
+                "account": null
+              },
+              "filter": {
+                "name": "Booking created",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.type}}",
+                      "b": "booking_created",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "to": [
+                  "{{1.email}}"
+                ],
+                "subject": "Booking confirmed",
+                "html": "<p>Your session is confirmed. Add it to your calendar from your booking page (demo).</p>"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": -200
+                }
+              }
+            },
+            {
+              "id": 4,
+              "module": "datastore:AddRecord",
+              "version": 1,
+              "parameters": {
+                "datastore": null
+              },
+              "mapper": {
+                "key": "{{1.bookingId}}-email_24h",
+                "data": {
+                  "booking_id": "{{1.bookingId}}",
+                  "kind": "email_24h",
+                  "send_at": "{{formatDate(addHours(parseDate(1.startsAt; \"YYYY-MM-DDTHH:mm:ssZ\"); -24); \"YYYY-MM-DDTHH:mm:ssZ\")}}",
+                  "status": "queued"
+                },
+                "overwrite": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": -200
+                }
+              }
+            },
+            {
+              "id": 5,
+              "module": "datastore:AddRecord",
+              "version": 1,
+              "parameters": {
+                "datastore": null
+              },
+              "mapper": {
+                "key": "{{1.bookingId}}-sms_2h",
+                "data": {
+                  "booking_id": "{{1.bookingId}}",
+                  "kind": "sms_2h",
+                  "send_at": "{{formatDate(addHours(parseDate(1.startsAt; \"YYYY-MM-DDTHH:mm:ssZ\"); -2); \"YYYY-MM-DDTHH:mm:ssZ\")}}",
+                  "status": "queued"
+                },
+                "overwrite": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -200
+                }
+              }
+            },
+            {
+              "id": 6,
+              "module": "datastore:AddRecord",
+              "version": 1,
+              "parameters": {
+                "datastore": null
+              },
+              "mapper": {
+                "key": "{{1.bookingId}}-followup",
+                "data": {
+                  "booking_id": "{{1.bookingId}}",
+                  "kind": "followup",
+                  "send_at": "{{formatDate(addHours(parseDate(1.startsAt; \"YYYY-MM-DDTHH:mm:ssZ\"); 3); \"YYYY-MM-DDTHH:mm:ssZ\")}}",
+                  "status": "queued"
+                },
+                "overwrite": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": -200
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "slack:CreateMessage",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "Stock low",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.type}}",
+                      "b": "stock_updated",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{1.quantity}}",
+                      "b": "{{1.low_stock_threshold}}",
+                      "o": "number:lessorequal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "channelType": "name",
+                "channelWType": "list",
+                "channelId": "#ops-stock",
+                "text": "Low stock: {{1.product_name}} @ {{1.branch_name}} — {{1.quantity}} left (threshold {{1.low_stock_threshold}})."
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 200
+                }
+              }
+            },
+            {
+              "id": 8,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "url": "https://db.example.com/rest/v1/low_stock_alerts",
+                "method": "post",
+                "headers": [],
+                "qs": [],
+                "bodyType": "raw",
+                "parseResponse": true,
+                "contentType": "application/json",
+                "data": "{\"message\":\"Low stock: {{1.product_name}} @ {{1.branch_name}} ({{1.quantity}} left)\"}",
+                "timeout": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "gzip": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 200
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu1.make.com",
+    "notes": [
+      "Demo blueprint with example.com endpoints. Re-select connections and the data store after import.",
+      "Reminders are queued in a data store; a companion scheduled scenario (every 15 min) sends records whose send_at has passed, because Make's sleep is capped."
+    ]
+  }
+}

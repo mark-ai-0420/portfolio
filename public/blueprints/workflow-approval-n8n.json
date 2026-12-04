@@ -1,0 +1,293 @@
+{
+  "name": "Approval gate pattern: draft ready, human decision, send or stop (DEMO)",
+  "nodes": [
+    {
+      "id": "e3000000-0000-4000-8000-000000000001",
+      "name": "Webhook: Draft Ready",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-draft-ready",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "e4000000-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "e3000000-0000-4000-8000-000000000002",
+      "name": "Redact + Build Approval Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Redact the draft and build the approval prompt. Nothing here is sent anywhere.\nconst b = $input.first().json.body ?? $input.first().json;\nconst required = ['runLabel', 'action', 'preparedBy', 'draft'];\nconst missing = required.filter((k) => b[k] === undefined || b[k] === '');\nif (missing.length) throw new Error('Missing fields: ' + missing.join(', '));\nlet draft = String(b.draft);\n\nlet redactions = 0;\nconst sub = (text, re, label) => text.replace(re, () => { redactions += 1; return '[' + label + ' redacted]'; });\ndraft = sub(draft, /[a-z][a-z0-9+.-]*:\\/\\/[^\\s<>\"']+/gi, 'link');\ndraft = sub(draft, /[\\w.+-]+\\s*[\\[(]\\s*at\\s*[\\])]\\s*[\\w.-]+\\s*[\\[(]\\s*dot\\s*[\\])]\\s*[a-z]{2,}/gi, 'email');\ndraft = sub(draft, /[\\w.+-]+\\s*[\\[(]\\s*at\\s*[\\])]\\s*[\\w.-]+\\.[a-z]{2,}/gi, 'email');\ndraft = sub(draft, /[\\w.+-]+＠[\\w.-]+\\.[a-z]{2,}/gi, 'email');\ndraft = sub(draft, /[\\w.+-]+\\s+at\\s+[\\w-]+(?:\\s+dot\\s+[a-z]+)+/gi, 'email');\ndraft = sub(draft, /[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+/g, 'email');\ndraft = sub(draft, /\\b(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b/g, 'ip');\ndraft = sub(draft, /\\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:ly|me|be|gl)(?:\\/[^\\s<>\"']*)?/gi, 'link');\ndraft = sub(draft, /\\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:com|org|net|io|dev|co|app|ai|ph|au|uk|info|edu|gov|example|test)\\b/gi, 'link');\ndraft = sub(draft, /\\b(?:\\d{4}[ -]?){3}\\d{4}\\b/g, 'card');\ndraft = sub(draft, /\\+\\d[\\d\\s().-]{7,}\\d/g, 'phone');\ndraft = sub(draft, /%2B\\d[\\d%s().-]{7,}\\d/gi, 'phone');\ndraft = sub(draft, /\\b63[\\s-]?\\d{3}[\\s-]?\\d{3}[\\s-]?\\d{3,4}\\b/g, 'phone');\ndraft = sub(draft, /\\(\\d{1,4}\\)\\s*\\d{3,5}[\\s.-]?\\d{3,5}\\b/g, 'phone');\ndraft = sub(draft, /\\b\\d{3,4}[\\s.-]\\d{3,4}[\\s.-]\\d{3,4}\\b/g, 'phone');\ndraft = sub(draft, /\\b(?:0\\d{9,12}|63\\d{8,12})\\b/g, 'phone');\ndraft = sub(draft, /\\b9\\d{9}\\b/g, 'phone');\ndraft = sub(draft, /\\b(?:sk|pk|ghp|gho|github_pat|xox[a-z]|AIza|ya29)[-_][A-Za-z0-9_-]{8,}\\b/g, 'secret');\ndraft = sub(draft, /\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b/g, 'token');\ndraft = sub(draft, /\\b[0-9a-f]{32,}\\b/gi, 'token');\ndraft = sub(draft, /\\b[A-Za-z0-9_-]{32,}\\b/g, 'token');\n\nreturn [{ json: { runLabel: b.runLabel, action: b.action, preparedBy: b.preparedBy, draft, redactions } }];"
+      }
+    },
+    {
+      "id": "e3000000-0000-4000-8000-000000000003",
+      "name": "Post Approval Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://chat.example.com/hooks/approval-requests",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: 'Approval needed: ' + $json.action, run: $json.runLabel, preparedBy: $json.preparedBy, draft: $json.draft, options: ['approve', 'edit', 'cancel'], resumeUrl: $execution.resumeUrl }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "e3000000-0000-4000-8000-000000000004",
+      "name": "Wait: Human Decision",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "options": {
+          "webhookSuffix": "decision"
+        }
+      },
+      "webhookId": "e4000000-0000-4000-8000-000000000002"
+    },
+    {
+      "id": "e3000000-0000-4000-8000-000000000005",
+      "name": "Decision?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f4000000-0000-4000-8000-000000000001",
+                    "leftValue": "={{ $json.body.decision }}",
+                    "rightValue": "approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "approve"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f4000000-0000-4000-8000-000000000002",
+                    "leftValue": "={{ $json.body.decision }}",
+                    "rightValue": "edit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "edit"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "cancel"
+        }
+      }
+    },
+    {
+      "id": "e3000000-0000-4000-8000-000000000006",
+      "name": "Apply Edit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        120
+      ],
+      "parameters": {
+        "jsCode": "// Apply the human's edited draft (redacted again with the same rules) and keep the original for the audit trail.\nconst gate = $input.first().json.body ?? $input.first().json;\nconst prev = $('Redact + Build Approval Prompt').first().json;\nlet draft = String(gate.editedDraft ?? '');\n\nlet redactions = 0;\nconst sub = (text, re, label) => text.replace(re, () => { redactions += 1; return '[' + label + ' redacted]'; });\ndraft = sub(draft, /[a-z][a-z0-9+.-]*:\\/\\/[^\\s<>\"']+/gi, 'link');\ndraft = sub(draft, /[\\w.+-]+\\s*[\\[(]\\s*at\\s*[\\])]\\s*[\\w.-]+\\s*[\\[(]\\s*dot\\s*[\\])]\\s*[a-z]{2,}/gi, 'email');\ndraft = sub(draft, /[\\w.+-]+\\s*[\\[(]\\s*at\\s*[\\])]\\s*[\\w.-]+\\.[a-z]{2,}/gi, 'email');\ndraft = sub(draft, /[\\w.+-]+＠[\\w.-]+\\.[a-z]{2,}/gi, 'email');\ndraft = sub(draft, /[\\w.+-]+\\s+at\\s+[\\w-]+(?:\\s+dot\\s+[a-z]+)+/gi, 'email');\ndraft = sub(draft, /[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+/g, 'email');\ndraft = sub(draft, /\\b(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b/g, 'ip');\ndraft = sub(draft, /\\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:ly|me|be|gl)(?:\\/[^\\s<>\"']*)?/gi, 'link');\ndraft = sub(draft, /\\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:com|org|net|io|dev|co|app|ai|ph|au|uk|info|edu|gov|example|test)\\b/gi, 'link');\ndraft = sub(draft, /\\b(?:\\d{4}[ -]?){3}\\d{4}\\b/g, 'card');\ndraft = sub(draft, /\\+\\d[\\d\\s().-]{7,}\\d/g, 'phone');\ndraft = sub(draft, /%2B\\d[\\d%s().-]{7,}\\d/gi, 'phone');\ndraft = sub(draft, /\\b63[\\s-]?\\d{3}[\\s-]?\\d{3}[\\s-]?\\d{3,4}\\b/g, 'phone');\ndraft = sub(draft, /\\(\\d{1,4}\\)\\s*\\d{3,5}[\\s.-]?\\d{3,5}\\b/g, 'phone');\ndraft = sub(draft, /\\b\\d{3,4}[\\s.-]\\d{3,4}[\\s.-]\\d{3,4}\\b/g, 'phone');\ndraft = sub(draft, /\\b(?:0\\d{9,12}|63\\d{8,12})\\b/g, 'phone');\ndraft = sub(draft, /\\b9\\d{9}\\b/g, 'phone');\ndraft = sub(draft, /\\b(?:sk|pk|ghp|gho|github_pat|xox[a-z]|AIza|ya29)[-_][A-Za-z0-9_-]{8,}\\b/g, 'secret');\ndraft = sub(draft, /\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b/g, 'token');\ndraft = sub(draft, /\\b[0-9a-f]{32,}\\b/gi, 'token');\ndraft = sub(draft, /\\b[A-Za-z0-9_-]{32,}\\b/g, 'token');\n\nif (draft.trim().length < 10) throw new Error('Edited draft is too short');\nreturn [{ json: { ...prev, draft, redactions: prev.redactions + redactions, decision: 'edit' } }];"
+      }
+    },
+    {
+      "id": "e3000000-0000-4000-8000-000000000007",
+      "name": "Send Approved Output (placeholder)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://outbox.example.com/v1/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ run: $('Redact + Build Approval Prompt').item.json.runLabel, text: $json.draft ?? $('Redact + Build Approval Prompt').item.json.draft }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "e3000000-0000-4000-8000-000000000008",
+      "name": "Write Audit Entry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://db.example.com/rest/v1/audit_log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ run: $('Redact + Build Approval Prompt').item.json.runLabel, actor: 'human', gate: $('Wait: Human Decision').item.json.body.decision, result: $('Wait: Human Decision').item.json.body.decision === 'cancel' ? 'cancelled' : 'ok' }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook: Draft Ready": {
+      "main": [
+        [
+          {
+            "node": "Redact + Build Approval Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redact + Build Approval Prompt": {
+      "main": [
+        [
+          {
+            "node": "Post Approval Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Approval Request": {
+      "main": [
+        [
+          {
+            "node": "Wait: Human Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait: Human Decision": {
+      "main": [
+        [
+          {
+            "node": "Decision?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision?": {
+      "main": [
+        [
+          {
+            "node": "Send Approved Output (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apply Edit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write Audit Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Edit": {
+      "main": [
+        [
+          {
+            "node": "Send Approved Output (placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Approved Output (placeholder)": {
+      "main": [
+        [
+          {
+            "node": "Write Audit Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Manila"
+  },
+  "versionId": "00000000-0000-4000-8000-000000000003",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "note": "Demo blueprint with example.com endpoints and no credentials. Add your own connections after import. Nothing is sent until a human approves."
+  },
+  "tags": []
+}

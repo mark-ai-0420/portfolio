@@ -1,0 +1,660 @@
+{
+  "name": "Ops: Site-Visit-to-Quote + Payment Retry + Daily Digest (DEMO)",
+  "nodes": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Webhook: Site Visit Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "site-visit-intake",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "b1000000-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Validate & Scope + Quote",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Validate & scope the site-visit intake, then build a quote object.\nconst body = $input.first().json.body ?? $input.first().json;\nconst required = ['businessName', 'contactName', 'suburb', 'state', 'service', 'quantity'];\nconst missing = required.filter((k) => body[k] === undefined || body[k] === '');\nif (missing.length) {\n  throw new Error('Missing required fields: ' + missing.join(', '));\n}\nconst rates = {\n  solar: { unit: 'kW', rate: 1450, assessment: 180, materialsPct: 0.18 },\n  fitout: { unit: 'm2', rate: 650, assessment: 350, materialsPct: 0.22 },\n  landscape: { unit: 'm2', rate: 420, assessment: 220, materialsPct: 0.3 },\n};\nconst urgency = { standard: 0, priority: 0.15, emergency: 0.3 };\nconst r = rates[body.service];\nif (!r) throw new Error('Unknown service: ' + body.service);\nconst labour = body.quantity * r.rate;\nconst materials = labour * r.materialsPct;\nconst base = r.assessment + labour + materials;\nconst subtotal = base * (1 + (urgency[body.urgency] ?? 0));\nconst gst = subtotal * 0.1;\nconst round = (n) => Math.round(n * 100) / 100;\nconst quoteId = 'Q-' + new Date().getFullYear() + '-' + Date.now().toString().slice(-4);\nreturn [{\n  json: {\n    quoteId,\n    businessName: body.businessName,\n    contactName: body.contactName,\n    site: body.suburb + ', ' + body.state,\n    service: body.service,\n    quantity: body.quantity,\n    subtotal: round(subtotal),\n    gst: round(gst),\n    total: round(subtotal + gst),\n    currency: 'AUD',\n  },\n}];"
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Create CRM Deal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.example.com/api/deals",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: $json.quoteId + ' — ' + $json.businessName, amount: $json.total, currency: $json.currency }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Create Drive Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "={{ $('Validate & Scope + Quote').item.json.quoteId }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_PARENT_FOLDER_ID"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "Schedule: Retry Failed Payments",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        360
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000012",
+      "name": "Get Failed Payments",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        240,
+        360
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "payment_failures",
+        "returnAll": true,
+        "filterType": "string",
+        "filterString": "status=eq.failed"
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000013",
+      "name": "Retry Charge (Attempt 1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://payments.example.com/v1/charges/retry",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ payment_failure_id: $json.id, attempt: 1 }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000014",
+      "name": "Attempt 1 Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        360
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000015",
+      "name": "Mark Recovered",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        960,
+        260
+      ],
+      "parameters": {
+        "operation": "update",
+        "tableId": "payment_failures",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "recovered"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000016",
+      "name": "Send Reminder (Email)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        460
+      ],
+      "parameters": {
+        "fromEmail": "billing@example.com",
+        "toEmail": "={{ $('Get Failed Payments').item.json.member_email }}",
+        "subject": "Your membership payment didn't go through",
+        "text": "Hi, your payment couldn't be processed. We'll retry automatically in 48 hours. Update your card: https://example.com/update-payment",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000017",
+      "name": "Wait 48h",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        460
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 48,
+        "unit": "hours"
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000018",
+      "name": "Retry Charge (Attempt 2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        460
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://payments.example.com/v1/charges/retry",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ payment_failure_id: $json.id, attempt: 2 }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000019",
+      "name": "Attempt 2 Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        460
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000002",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-00000000001a",
+      "name": "Mark Recovered (After Reminder)",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        360
+      ],
+      "parameters": {
+        "operation": "update",
+        "tableId": "payment_failures",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "recovered"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-00000000001b",
+      "name": "Mark Escalated",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        560
+      ],
+      "parameters": {
+        "operation": "update",
+        "tableId": "payment_failures",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "escalated"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-00000000001c",
+      "name": "Alert Ops (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2160,
+        560
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#ops-alerts"
+        },
+        "text": "=🚨 Payment escalated — member {{ $('Get Failed Payments').item.json.member_ref }} · AUD {{ $('Get Failed Payments').item.json.amount }} at risk. Suggested: call within 24h.",
+        "otherOptions": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000021",
+      "name": "Schedule: Daily Digest 18:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        760
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 18 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000022",
+      "name": "Get Quotes (Today)",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        240,
+        760
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "quotes",
+        "returnAll": true,
+        "filterType": "string",
+        "filterString": "=created_at=gte.{{ $now.startOf('day').toUTC().toISO() }}"
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000023",
+      "name": "Get Payment Outcomes (Today)",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        480,
+        760
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "payment_failures",
+        "returnAll": true,
+        "filterType": "string",
+        "filterString": "=updated_at=gte.{{ $now.startOf('day').toUTC().toISO() }}"
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000024",
+      "name": "Build Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// Build the daily ops digest from quotes + payment outcomes.\nconst quotes = $('Get Quotes (Today)').all().map((i) => i.json);\nconst payments = $('Get Payment Outcomes (Today)').all().map((i) => i.json);\nconst sum = (a, k) => a.reduce((t, x) => t + Number(x[k] || 0), 0);\nconst recovered = payments.filter((p) => p.status === 'recovered');\nconst escalated = payments.filter((p) => p.status === 'escalated');\nconst lines = [\n  'Daily Ops Digest',\n  'Quotes generated: ' + quotes.length + ' (pipeline AUD ' + sum(quotes, 'total').toFixed(2) + ')',\n  'Payments recovered: ' + recovered.length + ' (AUD ' + sum(recovered, 'amount').toFixed(2) + ')',\n  'Payments escalated: ' + escalated.length + ' (AUD ' + sum(escalated, 'amount').toFixed(2) + ' at risk)',\n];\nreturn [{ json: { text: lines.join('\\n') } }];"
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000025",
+      "name": "Post Digest (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        760
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#ops-daily"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook: Site Visit Intake": {
+      "main": [
+        [
+          {
+            "node": "Validate & Scope + Quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Scope + Quote": {
+      "main": [
+        [
+          {
+            "node": "Create CRM Deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create CRM Deal": {
+      "main": [
+        [
+          {
+            "node": "Create Drive Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule: Retry Failed Payments": {
+      "main": [
+        [
+          {
+            "node": "Get Failed Payments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Failed Payments": {
+      "main": [
+        [
+          {
+            "node": "Retry Charge (Attempt 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry Charge (Attempt 1)": {
+      "main": [
+        [
+          {
+            "node": "Attempt 1 Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attempt 1 Approved?": {
+      "main": [
+        [
+          {
+            "node": "Mark Recovered",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Reminder (Email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reminder (Email)": {
+      "main": [
+        [
+          {
+            "node": "Wait 48h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 48h": {
+      "main": [
+        [
+          {
+            "node": "Retry Charge (Attempt 2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry Charge (Attempt 2)": {
+      "main": [
+        [
+          {
+            "node": "Attempt 2 Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attempt 2 Approved?": {
+      "main": [
+        [
+          {
+            "node": "Mark Recovered (After Reminder)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Escalated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Escalated": {
+      "main": [
+        [
+          {
+            "node": "Alert Ops (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule: Daily Digest 18:00": {
+      "main": [
+        [
+          {
+            "node": "Get Quotes (Today)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Quotes (Today)": {
+      "main": [
+        [
+          {
+            "node": "Get Payment Outcomes (Today)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Payment Outcomes (Today)": {
+      "main": [
+        [
+          {
+            "node": "Build Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Digest (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Australia/Sydney"
+  },
+  "versionId": "00000000-0000-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "note": "Demo blueprint. Synthetic endpoints (example.com). Add your own credentials after import; nothing here contains secrets."
+  },
+  "tags": []
+}

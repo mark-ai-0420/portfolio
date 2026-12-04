@@ -1,0 +1,325 @@
+{
+  "name": "Ops: Intake-to-Quote + Payment Retry (DEMO)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "restore": {
+          "parameters": {
+            "hook": {
+              "label": "Choose or create a webhook"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "module": "util:SetVariables",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Site visit intake",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.type}}",
+                      "b": "site_visit_intake",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "scope": "roundtrip",
+                "variables": [
+                  {
+                    "name": "quoteSubtotal",
+                    "value": "{{round(1.quantity * 1450 * 1.18 + 180; 2)}}"
+                  },
+                  {
+                    "name": "quoteTotal",
+                    "value": "{{round(quoteSubtotal * 1.1; 2)}}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": -150
+                }
+              }
+            },
+            {
+              "id": 4,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "url": "https://crm.example.com/api/deals",
+                "method": "post",
+                "headers": [],
+                "qs": [],
+                "bodyType": "raw",
+                "parseResponse": true,
+                "contentType": "application/json",
+                "data": "{\"title\":\"{{1.businessName}}\",\"amount\":{{quoteTotal}},\"currency\":\"AUD\"}",
+                "timeout": "",
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "followAllRedirects": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": -150
+                }
+              }
+            },
+            {
+              "id": 5,
+              "module": "google-drive:createAFolder",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "select": "map",
+                "name": "Quote — {{1.businessName}}",
+                "destination": "drive",
+                "folderId": "REPLACE_WITH_PARENT_FOLDER_ID"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -150
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 6,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "filter": {
+                "name": "Payment failed",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.type}}",
+                      "b": "payment_failed",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://payments.example.com/v1/charges/retry",
+                "method": "post",
+                "headers": [],
+                "qs": [],
+                "bodyType": "raw",
+                "parseResponse": true,
+                "contentType": "application/json",
+                "data": "{\"payment_failure_id\":\"{{1.id}}\",\"attempt\":1}",
+                "timeout": "",
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "followAllRedirects": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 200
+                }
+              }
+            },
+            {
+              "id": 7,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "mapper": null,
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 200
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 8,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "filter": {
+                        "name": "Approved",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{6.data.result}}",
+                              "b": "approved",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "url": "https://db.example.com/rest/v1/payment_failures?id=eq.{{1.id}}",
+                        "method": "patch",
+                        "headers": [],
+                        "qs": [],
+                        "bodyType": "raw",
+                        "parseResponse": true,
+                        "contentType": "application/json",
+                        "data": "{\"status\":\"recovered\"}",
+                        "timeout": "",
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 100
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 9,
+                      "module": "email:ActionSendEmail",
+                      "version": 7,
+                      "parameters": {
+                        "account": null
+                      },
+                      "filter": {
+                        "name": "Declined — send reminder",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{6.data.result}}",
+                              "b": "approved",
+                              "o": "text:notEqual"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "to": [
+                          "{{1.member_email}}"
+                        ],
+                        "subject": "Your membership payment didn't go through",
+                        "html": "<p>We'll retry automatically in 48 hours. Update your card: https://example.com/update-payment</p>"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 300
+                        }
+                      }
+                    },
+                    {
+                      "id": 10,
+                      "module": "slack:CreateMessage",
+                      "version": 4,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "channelType": "name",
+                        "channelWType": "list",
+                        "channelId": "#ops-alerts",
+                        "text": "Payment retry scheduled for member {{1.member_ref}} (AUD {{1.amount}}). Attempt 2 runs via the scheduled scenario; escalate if it fails."
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 300
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu1.make.com",
+    "notes": [
+      "Demo blueprint with synthetic endpoints (example.com). Re-select connections after import.",
+      "Attempt 2 / escalation runs in a companion scheduled scenario reading the retry queue (Make sleep is capped)."
+    ]
+  }
+}

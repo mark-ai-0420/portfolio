@@ -1,0 +1,368 @@
+{
+  "name": "Booking reminders + low-stock alert (DEMO)",
+  "nodes": [
+    {
+      "id": "d2000000-0000-4000-8000-000000000001",
+      "name": "Webhook: Booking Created",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "booking-created",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "e2000000-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000002",
+      "name": "Compute Reminder Times",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Compute the three reminder send-times from the booking payload (studio time = UTC+8).\nconst b = $input.first().json.body ?? $input.first().json;\nconst required = ['bookingId', 'name', 'email', 'phone', 'service', 'trainer', 'startsAt', 'durationMin'];\nconst missing = required.filter((k) => b[k] === undefined || b[k] === '');\nif (missing.length) throw new Error('Missing fields: ' + missing.join(', '));\nconst start = new Date(b.startsAt); // ISO 8601 with offset, e.g. 2026-12-08T18:00:00+08:00\nconst end = new Date(start.getTime() + b.durationMin * 60000);\nconst first = String(b.name).split(' ')[0];\nconst mk = (kind, channel, at, subject, text) => ({ json: { bookingId: b.bookingId, kind, channel, sendAt: at.toISOString(), to: channel === 'sms' ? b.phone : b.email, subject, text } });\nreturn [\n  mk('email_24h', 'email', new Date(start.getTime() - 24 * 3600000), 'Your session is tomorrow', 'Hi ' + first + ', a reminder that your ' + b.service + ' with ' + b.trainer + ' is tomorrow.'),\n  mk('sms_2h', 'sms', new Date(start.getTime() - 2 * 3600000), '', 'Studio: ' + first + ', see you in 2 hours for ' + b.service + '.'),\n  mk('followup', 'email', new Date(end.getTime() + 2 * 3600000), 'How was your session?', 'Hi ' + first + ', thanks for training with ' + b.trainer + '! Reply with feedback or book your next session.'),\n];"
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000003",
+      "name": "Wait Until Send Time",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ $json.sendAt }}"
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000004",
+      "name": "Is SMS?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f2000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "sms",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000005",
+      "name": "Send SMS (Gateway)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://sms.example.com/v1/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $json.to, text: $json.text }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000006",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        100
+      ],
+      "parameters": {
+        "fromEmail": "studio@example.com",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "text": "={{ $json.text }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000007",
+      "name": "Log Reminder",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "operation": "create",
+        "tableId": "booking_reminders_log",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "booking_id",
+              "fieldValue": "={{ $('Wait Until Send Time').item.json.bookingId }}"
+            },
+            {
+              "fieldId": "kind",
+              "fieldValue": "={{ $('Wait Until Send Time').item.json.kind }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "sent"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000011",
+      "name": "Schedule: Hourly Stock Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        360
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000012",
+      "name": "Get Low-Stock Rows",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        240,
+        360
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "low_stock_view",
+        "returnAll": true
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000013",
+      "name": "Build Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// Build one Slack message from all low-stock rows.\nconst rows = $input.all().map((i) => i.json);\nif (!rows.length) return [];\nconst lines = rows.map((r) => '• ' + r.product_name + ' @ ' + r.branch_name + ': ' + r.quantity + ' left (threshold ' + r.low_stock_threshold + ')');\nreturn [{ json: { text: 'Low-stock alert (' + rows.length + ')\\n' + lines.join('\\n'), rows } }];"
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000014",
+      "name": "Alert Ops (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        360
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#ops-stock"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      }
+    },
+    {
+      "id": "d2000000-0000-4000-8000-000000000015",
+      "name": "Record Alert",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        960,
+        360
+      ],
+      "parameters": {
+        "operation": "create",
+        "tableId": "low_stock_alerts",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "message",
+              "fieldValue": "={{ $json.text }}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook: Booking Created": {
+      "main": [
+        [
+          {
+            "node": "Compute Reminder Times",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Reminder Times": {
+      "main": [
+        [
+          {
+            "node": "Wait Until Send Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Until Send Time": {
+      "main": [
+        [
+          {
+            "node": "Is SMS?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is SMS?": {
+      "main": [
+        [
+          {
+            "node": "Send SMS (Gateway)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send SMS (Gateway)": {
+      "main": [
+        [
+          {
+            "node": "Log Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Log Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule: Hourly Stock Check": {
+      "main": [
+        [
+          {
+            "node": "Get Low-Stock Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Low-Stock Rows": {
+      "main": [
+        [
+          {
+            "node": "Build Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Alert": {
+      "main": [
+        [
+          {
+            "node": "Alert Ops (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Ops (Slack)": {
+      "main": [
+        [
+          {
+            "node": "Record Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kuala_Lumpur"
+  },
+  "versionId": "00000000-0000-4000-8000-000000000002",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "note": "Demo blueprint with example.com endpoints and no credentials. Add your own after import."
+  },
+  "tags": []
+}
