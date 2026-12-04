@@ -27,15 +27,14 @@ function MapPlaceholder({ branchId }: { branchId: BranchId }) {
     <div
       role="img"
       aria-label="Static map placeholder showing branch locations (no external map service)"
-      className="relative h-44 w-full overflow-hidden rounded-xl border border-slate-200 bg-emerald-50"
-      style={{ backgroundImage: "linear-gradient(#d1fae5 1px, transparent 1px), linear-gradient(90deg, #d1fae5 1px, transparent 1px)", backgroundSize: "28px 28px" }}
+      className="relative h-44 w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
     >
       <div className="absolute left-[8%] top-[48%] h-2 w-[84%] -rotate-6 rounded bg-white/90" />
       <div className="absolute left-[44%] top-[6%] h-[88%] w-2 rotate-12 rounded bg-white/90" />
       {BRANCHES.map((b) => (
         <span
           key={b.id}
-          className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[10px] font-bold text-white shadow ${b.id === branchId ? "h-8 w-8 bg-emerald-600 ring-4 ring-emerald-300" : "h-6 w-6 bg-slate-500"}`}
+          className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[10px] font-bold text-white ${b.id === branchId ? "h-8 w-8 bg-blue-600 ring-2 ring-blue-200" : "h-6 w-6 bg-slate-500"}`}
           style={{ left: `${b.pin.x}%`, top: `${b.pin.y}%` }}
         >
           {b.id.slice(1)}
@@ -48,8 +47,8 @@ function MapPlaceholder({ branchId }: { branchId: BranchId }) {
 
 function stockBadge(n: number) {
   if (n <= 0) return <span className="rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">Out of stock</span>;
-  if (n <= LOW_STOCK) return <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900">Low · {n} left</span>;
-  return <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">{n} in stock</span>;
+  if (n <= LOW_STOCK) return <span className="rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-900">Low · {n} left</span>;
+  return <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-800">{n} in stock</span>;
 }
 
 export default function StoreTab() {
@@ -159,33 +158,33 @@ export default function StoreTab() {
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2" role="radiogroup" aria-label="Branch">
             {BRANCHES.map((b) => (
-              <button key={b.id} type="button" role="radio" aria-checked={b.id === branch.id} onClick={() => chooseBranch(b.id)} className={`min-h-11 min-w-0 rounded-xl border p-3 text-left text-sm transition ${b.id === branch.id ? "border-emerald-600 bg-emerald-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
+              <button key={b.id} type="button" role="radio" aria-checked={b.id === branch.id} onClick={() => chooseBranch(b.id)} className={`min-h-11 min-w-0 rounded-lg border p-3 text-left text-sm transition ${b.id === branch.id ? "border-blue-600 bg-blue-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
                 <span className="block font-semibold text-slate-900">{b.id.slice(1)}. {b.name}</span>
                 <span className="block break-words text-slate-600">{b.address}</span>
-                <span className="block text-xs text-slate-500">🕒 {b.hours}</span>
+                <span className="block text-xs text-slate-500">{b.hours}</span>
               </button>
             ))}
           </div>
           <MapPlaceholder branchId={branch.id} />
         </div>
-        <div role="status" aria-live="polite" className="mt-3 min-h-5 break-words text-sm font-medium text-emerald-700">{notice}</div>
+        <div role="status" aria-live="polite" className="mt-3 min-h-5 break-words text-sm font-medium text-blue-700">{notice}</div>
       </Card>
 
       {stage === "done" && order ? (
         <Card title={`Order confirmation — ${order.id}`}>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-            <p className="text-sm font-semibold text-emerald-800">✓ Mock order placed at {BRANCHES.find((b) => b.id === order.branchId)?.name}</p>
+          <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+            <p className="text-sm font-semibold text-blue-800">✓ Mock order placed at {BRANCHES.find((b) => b.id === order.branchId)?.name}</p>
             <p className="mt-1 text-sm font-semibold text-slate-800">No payment was processed. This is a demo — nothing is charged, shipped or sent.</p>
             <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-1 text-sm">
               {order.lines.map((l) => (
                 <li key={l.name} className="flex justify-between gap-3"><span className="min-w-0 break-words">{l.qty} × {l.name}</span><span className="shrink-0 tabular-nums">{rm(l.qty * l.unit)}</span></li>
               ))}
             </ul>
-            <dl className="mt-3 grid gap-1 border-t border-emerald-200 pt-3 text-sm">
+            <dl className="mt-3 grid gap-1 border-t border-blue-200 pt-3 text-sm">
               <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{rm(order.subtotal)}</dd></div>
               <div className="flex justify-between"><dt>Tax (demo {TAX_RATE * 100}%)</dt><dd className="tabular-nums">{rm(order.tax)}</dd></div>
               <div className="flex justify-between"><dt>{order.fulfilment === "pickup" ? "Pickup" : "Delivery"}</dt><dd className="tabular-nums">{order.delivery ? rm(order.delivery) : "Free"}</dd></div>
-              <div className="flex justify-between text-base font-bold text-[#0f2a4a]"><dt>Total (not charged)</dt><dd className="tabular-nums">{rm(order.total)}</dd></div>
+              <div className="flex justify-between text-base font-bold text-slate-900"><dt>Total (not charged)</dt><dd className="tabular-nums">{rm(order.total)}</dd></div>
             </dl>
             <p className="mt-2 text-xs text-slate-500">Placed {fmtTs(order.createdAt)} PHT · for {order.customer}. Check the Mock CMS tab to see stock reduced and the activity log updated.</p>
             <button type="button" className={`${btnPrimary} mt-4`} onClick={() => { setStage("shop"); setLastOrderId(null); setCust({ name: "", address: "" }); }}>Start a new order</button>
@@ -200,17 +199,17 @@ export default function StoreTab() {
                 <input id="st-search" type="search" className={inputCls} placeholder="Search products or categories…" value={query} onChange={(e) => setQuery(e.target.value)} />
               </div>
               <label className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-700">
-                <input type="checkbox" className="h-5 w-5 accent-emerald-600" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} /> In stock here only
+                <input type="checkbox" className="h-5 w-5 accent-blue-600" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} /> In stock here only
               </label>
             </div>
             <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Category filter">
               {categories.map((c) => (
-                <button key={c} type="button" aria-pressed={activeCategory === c} onClick={() => setCategory(c)} className={`min-h-11 rounded-full border px-4 text-sm font-medium ${activeCategory === c ? "border-[#0f2a4a] bg-[#0f2a4a] text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"}`}>{c}</button>
+                <button key={c} type="button" aria-pressed={activeCategory === c} onClick={() => setCategory(c)} className={`min-h-11 rounded-full border px-4 text-sm font-medium ${activeCategory === c ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"}`}>{c}</button>
               ))}
             </div>
 
             {shown.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
+              <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
                 No products match your filters.
                 <div className="mt-3"><button type="button" className={btnSecondary} onClick={() => { setQuery(""); setCategory("All"); setInStockOnly(false); }}>Clear filters</button></div>
               </div>
@@ -220,13 +219,13 @@ export default function StoreTab() {
                   const st = p.stock[branch.id];
                   const inCart = qtyOf(p.id);
                   return (
-                    <li key={p.id} className="flex min-w-0 flex-col rounded-xl border border-slate-200 p-3">
+                    <li key={p.id} className="flex min-w-0 flex-col rounded-lg border border-slate-200 p-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="break-words font-semibold text-slate-900">{p.name}</div>
                           <div className="text-xs text-slate-500">{p.category}</div>
                         </div>
-                        <div className="shrink-0 font-bold tabular-nums text-[#0f2a4a]">{rm(p.price)}</div>
+                        <div className="shrink-0 font-bold tabular-nums text-slate-900">{rm(p.price)}</div>
                       </div>
                       <div className="mt-2">{stockBadge(st)}</div>
                       <div className="mt-3 pt-1">
@@ -249,7 +248,7 @@ export default function StoreTab() {
                   <legend className="mb-1 text-sm font-medium text-slate-700">Fulfilment</legend>
                   {(["pickup", "delivery"] as const).map((f) => (
                     <label key={f} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm">
-                      <input type="radio" name="fulfilment" className="h-4 w-4 accent-emerald-600" checked={fulfilment === f} onChange={() => setFulfilment(f)} />
+                      <input type="radio" name="fulfilment" className="h-4 w-4 accent-blue-600" checked={fulfilment === f} onChange={() => setFulfilment(f)} />
                       {f === "pickup" ? "Pickup at branch (free)" : `Delivery (${rm(DELIVERY_FEE)}, free over ${rm(FREE_DELIVERY_OVER)})`}
                     </label>
                   ))}
@@ -267,7 +266,7 @@ export default function StoreTab() {
                   </div>
                 )}
                 <Totals subtotal={cv.subtotal} tax={t.tax} delivery={t.delivery} total={t.total} fulfilment={fulfilment} />
-                <p className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">No payment is taken. Placing this order only updates the demo data in your browser.</p>
+                <p className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs text-slate-900">No payment is taken.</p>
                 <div className="flex flex-wrap gap-2">
                   <button type="submit" className={btnPrimary}>Place mock order</button>
                   <button type="button" className={btnSecondary} onClick={() => setStage("shop")}>← Back to cart</button>
@@ -318,7 +317,7 @@ function Totals({ subtotal, tax, delivery, total, fulfilment }: { subtotal: numb
       <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{rm(subtotal)}</dd></div>
       <div className="flex justify-between"><dt>Tax (demo {TAX_RATE * 100}%)</dt><dd className="tabular-nums">{rm(tax)}</dd></div>
       <div className="flex justify-between"><dt>{fulfilment === "pickup" ? "Pickup" : "Delivery"}</dt><dd className="tabular-nums">{delivery ? rm(delivery) : "Free"}</dd></div>
-      <div className="flex justify-between border-t border-slate-200 pt-1 text-base font-bold text-[#0f2a4a]"><dt>Total</dt><dd className="tabular-nums">{rm(total)}</dd></div>
+      <div className="flex justify-between border-t border-slate-200 pt-1 text-base font-bold text-slate-900"><dt>Total</dt><dd className="tabular-nums">{rm(total)}</dd></div>
     </dl>
   );
 }

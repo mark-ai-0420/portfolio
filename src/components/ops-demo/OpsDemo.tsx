@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { getEpoch, resetDemo, subscribeEpoch } from "@/lib/ops-demo/store";
+import { buildDigest, money } from "@/lib/ops-demo/engine";
+import { getEpoch, getServerSnapshot, getSnapshot, resetDemo, subscribe, subscribeEpoch } from "@/lib/ops-demo/store";
 import BlueprintsTab, { type BlueprintFile } from "./BlueprintsTab";
 import DigestTab from "./DigestTab";
 import PaymentsTab from "./PaymentsTab";
 import QuoteTab, { RunLog } from "./QuoteTab";
-import { DemoBadge, btnSecondary } from "./ui";
+import { DemoHeader, Stat, tabCls } from "./ui";
 
 const TABS = [
   { id: "quote", label: "Site-Visit-to-Quote" },
@@ -16,6 +16,19 @@ const TABS = [
   { id: "blueprints", label: "Exportable Blueprints" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
+
+function ResultStrip() {
+  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const d = buildDigest(state);
+  return (
+    <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Stat label="Quotes generated" value={String(d.quotes)} />
+      <Stat label="Pipeline value" value={money(d.pipelineValue)} tone="blue" />
+      <Stat label="Payments recovered" value={`${d.recovered} · ${money(d.recoveredValue)}`} tone="blue" />
+      <Stat label="Escalated" value={`${d.escalated} · ${money(d.escalatedValue)}`} />
+    </div>
+  );
+}
 
 export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
   const epoch = useSyncExternalStore(subscribeEpoch, getEpoch, () => 0);
@@ -31,25 +44,9 @@ export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-6 sm:py-8">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-700 hover:underline">
-            ← Back to portfolio
-          </Link>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0f2a4a] sm:text-3xl">Ops &amp; AI Automation Simulator</h1>
-          <p className="mt-1 max-w-3xl text-sm text-slate-600 sm:text-base">
-            Interactive POC · Synthetic Data. Site-visit-to-quote handoff, failed membership payment retries with ops alerts, an auto-generated daily digest, and the starter n8n / Make / Supabase blueprints behind it (review before import).
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <DemoBadge />
-          <button type="button" className={btnSecondary} onClick={onReset}>
-            ↺ Reset Demo
-          </button>
-        </div>
-      </header>
-      <div role="status" aria-live="polite" className="mb-3 min-h-5 text-sm font-medium text-emerald-700">
-        {resetMsg ? "Demo reset to the initial synthetic dataset." : ""}
+      <DemoHeader title="Ops &amp; AI Automation Simulator" result="a priced quote, a payment-recovery log and a daily digest, built from one site-visit intake." resetMsg={resetMsg} onReset={onReset} />
+      <div key={epoch}>
+        <ResultStrip />
       </div>
 
       <div role="tablist" aria-label="Demo sections" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -62,7 +59,7 @@ export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
             aria-controls={`panel-${t.id}`}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-semibold transition ${tab === t.id ? "border-[#0f2a4a] bg-[#0f2a4a] text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"}`}
+            className={tabCls(tab === t.id)}
           >
             {t.label}
           </button>
@@ -87,7 +84,7 @@ export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
       <div className="mt-6">
         <RunLog />
       </div>
-      <p className="mt-6 text-center text-xs text-slate-500">All data on this page is synthetic. State is saved only in this browser (localStorage); “Reset Demo” restores the initial dataset.</p>
+      <p className="mt-6 text-center text-xs text-slate-500">Synthetic data only. Saved in this browser; Reset Demo restores the original dataset.</p>
     </div>
   );
 }

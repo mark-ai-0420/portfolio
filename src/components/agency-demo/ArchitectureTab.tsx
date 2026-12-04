@@ -13,8 +13,8 @@ const CENTRES = [
 ];
 
 const permStyle: Record<Perm, string> = {
-  auto: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  gate: "border-amber-300 bg-amber-50 text-amber-900",
+  auto: "border-blue-200 bg-blue-50 text-blue-800",
+  gate: "border-slate-300 bg-slate-50 text-slate-900",
   never: "border-slate-300 bg-slate-100 text-slate-600",
 };
 const permText: Record<Perm, string> = { auto: "Auto", gate: "Needs approval", never: "Never" };
@@ -39,7 +39,6 @@ export default function ArchitectureTab() {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
       <Card title="Hub-and-spoke agent team" right={<span className="text-xs text-slate-500">Select a role</span>}>
-        <p className="mb-3 text-sm text-slate-600">One coordinator routes work to specialist roles. Every outward action passes the human approver.</p>
         <div className="relative min-w-0">
           <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
             {CENTRES.map(([x, y], i) =>
@@ -57,12 +56,12 @@ export default function ArchitectureTab() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSel(id)}
-                  className={`flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
-                    hub ? "border-[#0f2a4a] bg-[#0f2a4a] text-white" : "border-slate-300 bg-white text-slate-900 hover:bg-slate-50"
-                  } ${active ? "ring-4 ring-emerald-300" : ""}`}
+                  className={`flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center rounded-lg border px-1.5 py-2 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                    hub ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-900 hover:bg-slate-50"
+                  } ${active ? "ring-4 ring-blue-300" : ""}`}
                 >
                   <span className="break-words text-xs font-bold leading-tight sm:text-sm">{r.name}</span>
-                  <span className={`mt-0.5 break-words text-[10px] leading-tight sm:text-xs ${hub ? "text-slate-200" : "text-slate-500"}`}>{r.tag}</span>
+                  <span className={`mt-0.5 break-words text-[10px] leading-tight sm:text-xs ${hub ? "text-white" : "text-slate-500"}`}>{r.tag}</span>
                 </button>
               );
             })}
@@ -74,7 +73,7 @@ export default function ArchitectureTab() {
             type="button"
             aria-pressed={sel === "human"}
             onClick={() => setSel("human")}
-            className={`min-h-11 w-full min-w-0 rounded-xl border-2 border-dashed border-emerald-600 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${sel === "human" ? "ring-4 ring-emerald-300" : ""}`}
+            className={`min-h-11 w-full min-w-0 rounded-lg border-2 border-dashed border-blue-600 bg-blue-50 px-3 py-2 text-sm font-bold text-blue-900 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${sel === "human" ? "ring-4 ring-blue-300" : ""}`}
           >
             Human approver · approval gate
           </button>
@@ -84,14 +83,14 @@ export default function ArchitectureTab() {
       <Card title={role.name} right={<span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700">{role.tag}</span>}>
         <div aria-live="polite" className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
           <p className="break-words text-sm text-slate-700">{role.scope}</p>
-          <List title="May do on its own" items={role.auto} tone="text-emerald-700" />
-          <List title="Needs human approval" items={role.gated} tone="text-amber-700" />
+          <List title="May do on its own" items={role.auto} tone="text-blue-700" />
+          <List title="Needs human approval" items={role.gated} tone="text-slate-700" />
           <List title="Never" items={role.never} tone="text-slate-600" />
         </div>
       </Card>
 
       <div className="min-w-0 lg:col-span-2">
-        <Card title="Permission matrix" right={<span className="text-xs text-slate-500">Generic draft-first, read-only principles</span>}>
+        <Card title="Permission matrix" >
           <div tabIndex={0} role="region" aria-label="Permission matrix table" className="max-w-full min-w-0 overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full min-w-[34rem] border-collapse text-left text-xs sm:text-sm">
               <thead className="bg-slate-50 text-slate-700">
@@ -104,7 +103,7 @@ export default function ArchitectureTab() {
               </thead>
               <tbody>
                 {ROLES.filter((r) => r.perms).map((r) => (
-                  <tr key={r.id} className={`border-t border-slate-200 ${sel === r.id ? "bg-emerald-50/60" : ""}`}>
+                  <tr key={r.id} className={`border-t border-slate-200 ${sel === r.id ? "bg-blue-50/60" : ""}`}>
                     <th scope="row" className="px-3 py-2 font-semibold text-slate-900">{r.name}</th>
                     {r.perms!.map((p, i) => (
                       <td key={CAPS[i].id} className="px-2 py-2">
@@ -116,7 +115,7 @@ export default function ArchitectureTab() {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-slate-500">Auto = may act alone. Needs approval = drafts only until a human decides. Never = blocked by policy. The human approver is the only role that merges or changes production.</p>
+          <p className="mt-2 text-xs text-slate-500">Auto = acts alone. Needs approval = drafts only. Never = blocked by policy.</p>
         </Card>
       </div>
     </div>

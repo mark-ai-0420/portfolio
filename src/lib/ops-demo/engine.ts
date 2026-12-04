@@ -210,7 +210,7 @@ export function reminderText(m: Member): string {
 }
 
 export function alertText(m: Member): string {
-  return `[Ops Slack #ops-alerts + email — preview only, nothing is sent]\n🚨 Payment escalated — member ${m.id} (${m.name}, ${m.plan})\nAmount at risk: ${money(m.amount)} · Reason: ${m.reason}\nAttempts: 2 failed · Reminder sent: yes\nSuggested action: front-desk call within 24 h, offer to update the card on file.`;
+  return `[Ops Slack #ops-alerts + email — preview only, nothing is sent]\nPayment escalated — member ${m.id} (${m.name}, ${m.plan})\nAmount at risk: ${money(m.amount)} · Reason: ${m.reason}\nAttempts: 2 failed · Reminder sent: yes\nSuggested action: front-desk call within 24 h, offer to update the card on file.`;
 }
 
 export const SEED_TS = "2026-12-04T01:00:00.000Z";

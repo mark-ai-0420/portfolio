@@ -4,34 +4,70 @@ import { AI_ASSISTED, AI_CODING, BRGY, BUILD_STACK, CONTACT, OFFERS, PROFILE, TE
 
 const NAV = [
   { href: "#services", label: "Services" },
-  { href: "#flagships", label: "Flagship work" },
-  { href: "#demos", label: "Live demos" },
-  { href: "#terms", label: "How I work" },
+  { href: "#flagships", label: "Live work" },
+  { href: "#demos", label: "Demos" },
   { href: "#contact", label: "Contact" },
+];
+
+const DEMOS = [
+  {
+    href: "/demos/ops-automation-demo",
+    title: "Ops & AI Automation Simulator",
+    does: "Turns a site-visit intake into a priced quote, retries failed payments and writes the daily digest.",
+    result: "A downloadable quote, a recovery log and an ops summary.",
+  },
+  {
+    href: "/demos/booking-storefront-mvp",
+    title: "Booking & Multi-Branch Storefront MVP",
+    does: "Studio booking with reminders, a three-branch store with cart, and a mock CMS that edits both.",
+    result: "A confirmed booking with a calendar file, and stock that updates live.",
+  },
+  {
+    href: "/demos/agency-workflow-showcase",
+    title: "Agency Workflow Showcase",
+    does: "A human-approved AI agent team with permissions, approval gates and an audit log.",
+    result: "Every simulated action is approved, edited or cancelled by a person.",
+  },
 ];
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-function Chip({ children, tone = "slate" }: { children: React.ReactNode; tone?: "slate" | "emerald" | "navy" }) {
-  const t = {
-    slate: "border-slate-200 bg-slate-50 text-slate-700",
-    emerald: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    navy: "border-[#0f2a4a]/20 bg-[#0f2a4a]/5 text-[#0f2a4a]",
-  }[tone];
-  return <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${t}`}>{children}</span>;
+function Chip({ children }: { children: React.ReactNode }) {
+  return <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">{children}</span>;
 }
 
 const linkBtnPrimary =
-  "inline-flex min-h-11 items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
+  "inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 const linkBtnSecondary =
   "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500";
+const textLink = "inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline";
 
-function SectionHead({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
+function SectionHead({ title, intro }: { title: string; intro?: string }) {
   return (
     <div className="mb-8 max-w-3xl">
-      <p className="text-xs font-semibold uppercase tracking-widest text-emerald-700">{eyebrow}</p>
-      <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#0f2a4a] sm:text-3xl">{title}</h2>
-      {intro && <p className="mt-3 text-slate-600">{intro}</p>}
+      <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">{title}</h2>
+      {intro && <p className="mt-2 text-slate-600">{intro}</p>}
+    </div>
+  );
+}
+
+/** Booking call to action: email first, then WhatsApp and Viber (same contact details as before). */
+function BookCta({ heading = "h2" }: { heading?: "h2" | "p" }) {
+  const Title = heading;
+  return (
+    <div>
+      <Title className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Have a project in mind? Let&apos;s book it.</Title>
+      <div className="mt-5 flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href={CONTACT.emailHref} className={linkBtnPrimary}>
+          Email {CONTACT.email}
+        </a>
+        <a href={CONTACT.whatsapp} target="_blank" rel="noopener" className={linkBtnSecondary}>
+          WhatsApp {CONTACT.phoneDisplay}
+        </a>
+        <a href={CONTACT.viber} className={linkBtnSecondary}>
+          Viber {CONTACT.phoneDisplay} (Viber app required)
+        </a>
+      </div>
     </div>
   );
 }
@@ -39,28 +75,27 @@ function SectionHead({ eyebrow, title, intro }: { eyebrow: string; title: string
 export default function Home() {
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <a href="#top" className="inline-flex min-h-11 min-w-0 flex-col justify-center text-sm font-bold leading-tight text-[#0f2a4a] sm:text-base">
-            <span className="block">M. H. Huelgas</span>
-            <span className="block font-medium text-slate-500">Tech VA &amp; Automation</span>
+          <a href="#top" className="inline-flex min-h-11 min-w-0 items-center text-base font-semibold text-slate-900">
+            {PROFILE.name}
           </a>
-          <nav aria-label="Primary" className="hidden items-center gap-5 text-sm font-medium text-slate-700 md:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="inline-flex min-h-11 items-center hover:text-emerald-700">
+              <a key={n.href} href={n.href} className="inline-flex min-h-11 items-center hover:text-blue-700">
                 {n.label}
               </a>
             ))}
           </nav>
-          <Link href="/demos/ops-automation-demo" className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-[#0f2a4a] px-3 text-xs font-semibold text-white hover:bg-[#143a63] sm:text-sm">
-            Try live demo
-          </Link>
+          <a href="#contact" className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">
+            Book a project
+          </a>
         </div>
         <nav aria-label="Sections" className="border-t border-slate-100 md:hidden">
-          <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 py-1.5 text-xs font-medium text-slate-700">
+          <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 py-1 text-sm font-medium text-slate-700">
             {NAV.map((n) => (
               <li key={n.href} className="shrink-0">
-                <a href={n.href} className="inline-flex min-h-11 items-center rounded-md px-2.5 hover:bg-slate-100">
+                <a href={n.href} className="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-slate-100">
                   {n.label}
                 </a>
               </li>
@@ -71,91 +106,52 @@ export default function Home() {
 
       <main id="top" className="flex-1">
         {/* Hero */}
-        <section className="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50">
-          <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
-            <div className="flex flex-wrap gap-2">
-              <Chip tone="emerald">{PROFILE.base}</Chip>
-              <Chip tone="navy">Serving {PROFILE.regions}</Chip>
-              <Chip>Direct clients only</Chip>
-            </div>
-            <h1 className="mt-5 max-w-4xl text-3xl font-extrabold leading-tight tracking-tight text-[#0f2a4a] sm:text-5xl">
-              {PROFILE.name} — {PROFILE.title}
-            </h1>
-            <p className="mt-5 max-w-3xl text-base text-slate-700 sm:text-lg">
-              I build reliable web apps, Make / Zapier / n8n workflows and AI-assisted ops for lean teams — then show you working proof, not slideware.
+        <section className="border-b border-slate-200">
+          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
+            <p className="text-sm font-medium text-slate-500">{PROFILE.title}</p>
+            <h1 className="mt-2 max-w-4xl text-4xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-6xl">{PROFILE.name}</h1>
+            <p className="mt-5 max-w-2xl text-lg text-slate-700">I build web apps, automations and AI-assisted ops for lean teams. Fast, direct, with working proof.</p>
+            <p className="mt-3 text-sm text-slate-500">
+              {PROFILE.base} · {PROFILE.regions} · {PROFILE.rate}
             </p>
-            <p className="mt-3 text-sm font-semibold text-emerald-800">{PROFILE.rate}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/demos/ops-automation-demo" className={linkBtnPrimary}>
-                Try Live Automation Demo
-              </Link>
-              <a href="#flagships" className={linkBtnSecondary}>
-                View Flagship Work
-              </a>
+            <div className="mt-10 border-t border-slate-200 pt-8">
+              <BookCta heading="p" />
             </div>
-            <dl className="mt-10 grid gap-3 text-sm sm:grid-cols-3">
-              {[
-                ["2 live production apps", "Public code on GitHub"],
-                ["3 interactive demos", "Synthetic data · blueprints included"],
-                ["Starter blueprints (review before import)", "n8n · Make · Supabase SQL"],
-              ].map(([a, b]) => (
-                <div key={a} className="rounded-xl border border-slate-200 bg-white p-4">
-                  <dt className="font-semibold text-[#0f2a4a]">{a}</dt>
-                  <dd className="mt-0.5 text-slate-600">{b}</dd>
-                </div>
-              ))}
-            </dl>
+            <p className="mt-8 text-sm text-slate-500">2 live production apps · 3 interactive demos · synthetic data only</p>
           </div>
         </section>
 
         {/* Services */}
-        <section id="services" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-          <SectionHead eyebrow="Services & stack" title="What I can take off your plate" intro="Pick a single task or a retained arrangement — scope and price are agreed in writing first." />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section id="services" className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <SectionHead title="Services" />
+          <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {OFFERS.map((o) => (
-              <article key={o.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h3 className="font-semibold text-[#0f2a4a]">{o.title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{o.body}</p>
-              </article>
+              <div key={o.title} className="border-t border-slate-200 pt-4">
+                <dt className="font-semibold text-slate-900">{o.title}</dt>
+                <dd className="mt-1 text-sm text-slate-600">{o.body}</dd>
+              </div>
             ))}
-          </div>
-          <div className="mt-8 grid gap-4 lg:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-semibold text-slate-900">Core build stack</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {BUILD_STACK.map((s) => (
-                  <Chip key={s} tone="navy">
-                    {s}
-                  </Chip>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-semibold text-slate-900">AI-assisted coding</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {AI_CODING.map((s) => (
-                  <Chip key={s} tone="emerald">
-                    {s}
-                  </Chip>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-semibold text-slate-900">AI-assisted support only</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {AI_ASSISTED.map((s) => (
-                  <Chip key={s}>{s}</Chip>
-                ))}
-              </div>
-              <p className="mt-3 text-xs text-slate-500">I set these up with AI assistance for straightforward needs; they are not areas of deep specialist mastery.</p>
-            </div>
+          </dl>
+          <div className="mt-10 grid gap-3 text-sm text-slate-600">
+            <p>
+              <span className="font-semibold text-slate-900">Build stack: </span>
+              {BUILD_STACK.join(", ")}
+            </p>
+            <p>
+              <span className="font-semibold text-slate-900">AI-assisted coding: </span>
+              {AI_CODING.join(", ")}
+            </p>
+            <p>
+              <span className="font-semibold text-slate-900">AI-assisted support only: </span>
+              {AI_ASSISTED.join(", ")}. Set up with AI assistance for straightforward needs, not deep specialist work.
+            </p>
           </div>
         </section>
 
         {/* Flagships */}
-        <section id="flagships" className="border-y border-slate-200 bg-white">
-          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-            <SectionHead eyebrow="Flagship work" title="Two live production apps you can open right now" intro="Real, deployed products with public source code — the strongest proof I can offer before we speak." />
+        <section id="flagships" className="border-y border-slate-200 bg-slate-50">
+          <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+            <SectionHead title="Live work" intro="Two production apps with public source code." />
             <div className="grid gap-6 lg:grid-cols-2">
               <FlagshipCard
                 id="tulongph"
@@ -188,124 +184,58 @@ export default function Home() {
         </section>
 
         {/* Demos */}
-        <section id="demos" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-          <SectionHead eyebrow="Interactive POCs" title="Click through the automation, not a screenshot" intro="Proofs of concept built on synthetic data. Nothing sends, charges or stores anything outside your browser." />
-          <div className="grid gap-6 lg:grid-cols-3">
-            <article className="flex min-w-0 flex-col rounded-2xl border-2 border-emerald-600 bg-white p-6 shadow-sm lg:col-span-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Chip tone="emerald">POC #1</Chip>
-                <Chip>Interactive POC · Synthetic Data</Chip>
-              </div>
-              <h3 className="mt-3 text-lg font-bold text-[#0f2a4a]">Ops &amp; AI Automation Simulator</h3>
-              <p className="mt-2 text-sm text-slate-600">
-                <strong>Problem:</strong> quotes, failed payments and daily reporting eaten by manual work.
-              </p>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                <li>Run a site-visit-to-quote pipeline and download the quote</li>
-                <li>Watch failed payments retry, remind and escalate</li>
-                <li>Get a live AI-style daily digest</li>
-                <li>Download n8n, Make and Supabase SQL blueprints</li>
-              </ul>
-              <p className="mt-3 text-xs text-slate-500">Stack: Next.js · TypeScript · n8n / Make · Supabase (schema)</p>
-              <div className="mt-auto pt-5">
-                <Link href="/demos/ops-automation-demo" className={`${linkBtnPrimary} w-full`}>
-                  Launch Demo
+        <section id="demos" className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <SectionHead title="Interactive demos" intro="Try them in your browser. Synthetic data, nothing is sent." />
+          <ul className="divide-y divide-slate-200 border-y border-slate-200">
+            {DEMOS.map((d, i) => (
+              <li key={d.href} className="grid min-w-0 gap-3 py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8">
+                <div className="min-w-0">
+                  <h3 className="text-lg font-semibold text-slate-900">
+                    <span className="text-slate-500">{i + 1}. </span>
+                    {d.title}
+                  </h3>
+                  <p className="mt-1 text-slate-600">{d.does}</p>
+                  <p className="mt-1 text-sm text-slate-900">
+                    <span className="font-semibold">Result: </span>
+                    {d.result}
+                  </p>
+                </div>
+                <Link href={d.href} className={linkBtnPrimary} aria-label={`View demo: ${d.title}`}>
+                  View demo
                 </Link>
-              </div>
-            </article>
-
-            <article className="flex min-w-0 flex-col rounded-2xl border-2 border-emerald-600 bg-white p-6 shadow-sm lg:col-span-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Chip tone="emerald">POC #2</Chip>
-                <Chip>Interactive POC · Synthetic Data</Chip>
-              </div>
-              <h3 className="mt-3 text-lg font-bold text-[#0f2a4a]">Booking &amp; Multi-Branch Storefront MVP</h3>
-              <p className="mt-2 text-sm text-slate-600">
-                <strong>Problem:</strong> bookings, stock and site updates handled by hand across messages and spreadsheets.
-              </p>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                <li>Book a trainer slot and get a calendar file plus a reminder timeline</li>
-                <li>Browse three branches with per-branch stock and a working cart</li>
-                <li>Edit prices, stock, plans and banners in a mock CMS and see them update live</li>
-                <li>Download n8n, Make and Supabase SQL blueprints</li>
-              </ul>
-              <p className="mt-3 text-xs text-slate-500">Stack: Next.js · TypeScript · n8n / Make · Supabase (schema)</p>
-              <div className="mt-auto pt-5">
-                <Link href="/demos/booking-storefront-mvp" className={`${linkBtnPrimary} w-full`}>
-                  Launch Demo
-                </Link>
-              </div>
-            </article>
-
-            <article className="flex min-w-0 flex-col rounded-2xl border-2 border-emerald-600 bg-white p-6 shadow-sm lg:col-span-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Chip tone="emerald">POC #3</Chip>
-                <Chip>Interactive POC · Synthetic Data</Chip>
-              </div>
-              <h3 className="mt-3 text-lg font-bold text-[#0f2a4a]">Agency Workflow Showcase</h3>
-              <p className="mt-2 text-sm text-slate-600">
-                <strong>Problem:</strong> AI agents that act without a clear owner, limits or an audit trail are hard to trust with real work.
-              </p>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                <li>Explore a hub-and-spoke agent team and its permission matrix</li>
-                <li>Run a workflow and decide at a human approval gate: approve, edit or cancel</li>
-                <li>Review an audit log and the hard guardrails behind it</li>
-                <li>Download a reusable agent team blueprint and an n8n approval pattern</li>
-              </ul>
-              <p className="mt-3 text-xs text-slate-500">Stack: Next.js · TypeScript · n8n (approval pattern)</p>
-              <div className="mt-auto pt-5">
-                <Link href="/demos/agency-workflow-showcase" className={`${linkBtnPrimary} w-full`}>
-                  Launch Demo
-                </Link>
-              </div>
-            </article>
-          </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Terms */}
-        <section id="terms" className="border-y border-slate-200 bg-white">
-          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-            <SectionHead eyebrow="How I work" title="Simple, direct, written down" />
-            <div className="grid gap-4 md:grid-cols-3">
-              {TERMS.map((t) => (
-                <div key={t.title} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                  <h3 className="font-semibold text-[#0f2a4a]">{t.title}</h3>
-                  <p className="mt-2 text-sm text-slate-600">{t.body}</p>
-                </div>
-              ))}
-            </div>
+        <section id="terms" className="border-y border-slate-200 bg-slate-50">
+          <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-12 sm:px-6 md:grid-cols-3">
+            {TERMS.map((t) => (
+              <div key={t.title}>
+                <h3 className="font-semibold text-slate-900">{t.title}</h3>
+                <p className="mt-1 text-sm text-slate-600">{t.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Bottom CTA */}
+        <section id="contact" className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+          <BookCta />
+          <div className="mt-8 flex flex-wrap gap-x-6 text-sm">
+            <a className={textLink} href={PROFILE.github} {...ext}>
+              GitHub: github.com/mark-ai-0420
+            </a>
+            <a className={textLink} href={PROFILE.tulongLive} {...ext}>
+              TulongPH: tulongph.vercel.app
+            </a>
           </div>
         </section>
       </main>
 
-      <footer id="contact" className="bg-[#0f2a4a] text-slate-200">
-        <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-2">
-          <div>
-            <h2 className="text-lg font-bold text-white">Let&apos;s talk about your workflow</h2>
-            <p className="mt-2 text-sm text-slate-300">Open to direct-client projects, part-time and full-time.</p>
-          </div>
-          <div className="flex min-w-0 flex-col text-sm">
-            <a href={CONTACT.emailHref} className="flex min-h-11 min-w-0 items-center font-semibold break-words text-emerald-300 hover:underline">
-              Project and gig inquiries — {CONTACT.email}
-            </a>
-            <a href={CONTACT.whatsapp} target="_blank" rel="noopener" className="flex min-h-11 min-w-0 items-center font-semibold break-words text-emerald-300 hover:underline">
-              WhatsApp (local clients) — {CONTACT.phoneDisplay}
-            </a>
-            <a href={CONTACT.viber} className="flex min-h-11 min-w-0 items-center font-semibold break-words text-emerald-300 hover:underline">
-              Viber (local clients) — {CONTACT.phoneDisplay} (Viber app required)
-            </a>
-            <a className="flex min-h-11 min-w-0 items-center font-semibold break-words text-emerald-300 hover:underline" href={PROFILE.github} {...ext}>
-              GitHub — github.com/mark-ai-0420
-            </a>
-            <a className="flex min-h-11 min-w-0 items-center font-semibold break-words text-emerald-300 hover:underline" href={PROFILE.tulongLive} {...ext}>
-              TulongPH — tulongph.vercel.app
-            </a>
-            <Link className="flex min-h-11 min-w-0 items-center font-semibold break-words text-emerald-300 hover:underline" href="/demos/ops-automation-demo">
-              Ops &amp; AI Automation Simulator (demo)
-            </Link>
-          </div>
-        </div>
-        <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-slate-400">
+      <footer className="border-t border-slate-200">
+        <div className="mx-auto w-full max-w-6xl px-4 py-6 text-sm text-slate-500 sm:px-6">
           © 2026 {PROFILE.name}. Demos use synthetic data only. TulongPH and Barangay Connect are independent civic projects.
         </div>
       </footer>
@@ -343,11 +273,11 @@ function FlagshipCard({
   proofAlt?: string;
 }) {
   return (
-    <article id={id} className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <article id={id} className="flex min-w-0 flex-col rounded-lg border border-slate-200 bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xl font-bold text-[#0f2a4a]">{name}</h3>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        <h3 className="text-xl font-bold text-slate-900">{name}</h3>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-blue-500" />
           {badge}
         </span>
       </div>
@@ -359,7 +289,7 @@ function FlagshipCard({
               href={threadUrl}
               target="_blank"
               rel="noopener"
-              className="block max-w-[20rem] min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+              className="block max-w-[20rem] min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
             >
               <Image
                 src={proofImage}
@@ -376,7 +306,7 @@ function FlagshipCard({
             href={threadUrl}
             target="_blank"
             rel="noopener"
-            className="inline-flex min-h-11 w-fit max-w-full items-center font-semibold text-emerald-700 hover:underline"
+            className="inline-flex min-h-11 w-fit max-w-full items-center font-semibold text-blue-700 hover:underline"
           >
             {threadLabel ?? "See the launch thread"} ↗
           </a>
@@ -390,7 +320,7 @@ function FlagshipCard({
       </ul>
       <div className="mt-4 flex flex-wrap gap-2">
         {stack.map((s) => (
-          <Chip key={s} tone="navy">
+          <Chip key={s}>
             {s}
           </Chip>
         ))}

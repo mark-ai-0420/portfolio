@@ -40,7 +40,7 @@ function DayPicker({ value, onPick }: { value: string; onPick: (d: string) => vo
             disabled={closed}
             aria-pressed={value === d}
             onClick={() => onPick(d)}
-            className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-medium transition ${value === d ? "border-emerald-600 bg-emerald-50 text-emerald-900" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
+            className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-medium transition ${value === d ? "border-blue-600 bg-blue-50 text-blue-900" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
           >
             {fmtDay(d)}
             {closed && <span className="block text-xs font-normal">Closed</span>}
@@ -64,7 +64,7 @@ function SlotGrid({ bookings, trainerId, date, value, onPick, excludeId }: { boo
             aria-pressed={value === t}
             aria-label={taken ? `${t} taken` : t}
             onClick={() => onPick(t)}
-            className={`min-h-11 rounded-lg border px-2 py-2 text-sm font-medium tabular-nums transition ${value === t ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"} disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:line-through`}
+            className={`min-h-11 rounded-lg border px-2 py-2 text-sm font-medium tabular-nums transition ${value === t ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"} disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:line-through`}
           >
             {t}
           </button>
@@ -87,7 +87,7 @@ function ReminderTimeline({ b }: { b: Booking }) {
               <span className="font-semibold text-slate-900">{r.label}</span>
               <span className="text-xs text-slate-600">{fmtInstant(r.at)} MYT</span>
             </div>
-            <button type="button" className="mt-1 inline-flex min-h-11 items-center text-xs font-semibold text-emerald-700 hover:underline" aria-expanded={open === r.key} onClick={() => setOpen(open === r.key ? null : r.key)}>
+            <button type="button" className="mt-1 inline-flex min-h-11 items-center text-xs font-semibold text-blue-700 hover:underline" aria-expanded={open === r.key} onClick={() => setOpen(open === r.key ? null : r.key)}>
               {open === r.key ? "Hide message" : `Preview ${r.channel} message`}
             </button>
             {open === r.key && <p className="mt-1 break-words rounded-md bg-white p-2 text-sm text-slate-700">{r.message}</p>}
@@ -175,26 +175,26 @@ export default function StudioTab() {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
       {/* ---- Landing ---- */}
-      <section aria-labelledby="studio-hero" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section aria-labelledby="studio-hero" className="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
         {s.banner.visible && s.banner.text.trim() && (
-          <div role="note" className="break-words bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white">
+          <div role="note" className="break-words bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white">
             {s.banner.text}
           </div>
         )}
-        <div className="bg-gradient-to-br from-[#0f2a4a] to-[#14507a] px-5 py-10 text-white sm:px-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Kuala Lumpur · Interactive POC</p>
-          <h2 id="studio-hero" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Lumen Fitness Studio <span className="font-medium text-slate-300">(Demo)</span></h2>
-          <p className="mt-3 max-w-2xl text-slate-200">Strength, mobility and small-group training with coaches who plan around you. Book a free intro assessment in under a minute.</p>
-          <a href="#studio-book" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-white">Book a session ↓</a>
+        <div className="border-b border-slate-200 bg-slate-50 px-5 py-8 sm:px-10">
+          <p className="text-sm font-medium text-slate-500">Kuala Lumpur · Demo studio</p>
+          <h2 id="studio-hero" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Lumen Fitness Studio <span className="font-medium text-slate-500">(Demo)</span></h2>
+          <p className="mt-2 max-w-2xl text-slate-600">Strength, mobility and small-group training. Book a free intro assessment.</p>
+          <a href="#studio-book" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600">Book a session ↓</a>
         </div>
         <div className="p-5 sm:p-8">
-          <h3 className="text-lg font-bold text-[#0f2a4a]">Membership plans</h3>
+          <h3 className="text-lg font-bold text-slate-900">Membership plans</h3>
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
             {s.plans.map((p) => (
-              <article key={p.id} className={`flex min-w-0 flex-col rounded-2xl border p-5 ${p.featured ? "border-emerald-600 shadow-md ring-1 ring-emerald-600" : "border-slate-200"}`}>
-                {p.featured && <span className="mb-2 w-fit rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">Most popular</span>}
+              <article key={p.id} className={`flex min-w-0 flex-col rounded-lg border p-5 ${p.featured ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-200"}`}>
+                {p.featured && <span className="mb-2 w-fit rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-semibold text-white">Most popular</span>}
                 <h4 className="break-words text-lg font-bold text-slate-900">{p.name}</h4>
-                <p className="mt-1 text-2xl font-extrabold text-[#0f2a4a]">{rm(p.price)}<span className="text-sm font-medium text-slate-500"> / month</span></p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">{rm(p.price)}<span className="text-sm font-medium text-slate-500"> / month</span></p>
                 <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
                   {p.perks.map((k) => <li key={k} className="break-words">{k}</li>)}
                 </ul>
@@ -204,21 +204,21 @@ export default function StudioTab() {
               </article>
             ))}
           </div>
-          <div role="status" aria-live="polite" className="mt-3 min-h-5 text-sm font-medium text-emerald-700">{notice}</div>
+          <div role="status" aria-live="polite" className="mt-3 min-h-5 text-sm font-medium text-blue-700">{notice}</div>
         </div>
       </section>
 
       {/* ---- Booking wizard ---- */}
-      <Card title="Book a session" className="scroll-mt-20" right={plan ? <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">Plan: {plan}</span> : undefined}>
+      <Card title="Book a session" className="scroll-mt-20" right={plan ? <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">Plan: {plan}</span> : undefined}>
         <span id="studio-book" className="sr-only" />
         {confirmed ? (
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-              <p className="text-sm font-semibold text-emerald-800">✓ Booking confirmed — {confirmed.id}</p>
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+              <p className="text-sm font-semibold text-blue-800">✓ Booking confirmed — {confirmed.id}</p>
               <p className="mt-1 text-sm text-slate-700">Thanks, {confirmed.name.split(" ")[0]}! A confirmation and reminders are scheduled <strong>(simulated — nothing is sent)</strong>.</p>
               <div className="mt-3"><BookingSummary b={confirmed} /></div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" className={btnPrimary} onClick={() => downloadText(`${confirmed.id}.ics`, buildIcs(confirmed), "text/calendar")}>⬇ Add to calendar (.ics)</button>
+                <button type="button" className={btnPrimary} onClick={() => downloadText(`${confirmed.id}.ics`, buildIcs(confirmed), "text/calendar")}>Add to calendar (.ics)</button>
                 <button type="button" className={btnSecondary} onClick={resetWizard}>Book another session</button>
               </div>
             </div>
@@ -228,7 +228,7 @@ export default function StudioTab() {
           <>
             <ol className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Booking steps">
               {STEPS.map((t, i) => (
-                <li key={t} aria-current={i === step ? "step" : undefined} className={`rounded-lg px-3 py-2 text-xs font-semibold ${i === step ? "bg-[#0f2a4a] text-white" : i < step ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-500"}`}>
+                <li key={t} aria-current={i === step ? "step" : undefined} className={`rounded-lg px-3 py-2 text-xs font-semibold ${i === step ? "bg-blue-600 text-white" : i < step ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-500"}`}>
                   {i < step ? "✓ " : `${i + 1}. `}{t}
                 </li>
               ))}
@@ -240,7 +240,7 @@ export default function StudioTab() {
                   <p className="mb-2 text-sm font-medium text-slate-700">What would you like to book?</p>
                   <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
                     {SERVICES.map((v) => (
-                      <button key={v.id} type="button" aria-pressed={serviceId === v.id} onClick={() => setServiceId(v.id)} className={`min-h-11 min-w-0 rounded-lg border px-3 py-2 text-left text-sm ${serviceId === v.id ? "border-emerald-600 bg-emerald-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
+                      <button key={v.id} type="button" aria-pressed={serviceId === v.id} onClick={() => setServiceId(v.id)} className={`min-h-11 min-w-0 rounded-lg border px-3 py-2 text-left text-sm ${serviceId === v.id ? "border-blue-600 bg-blue-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
                         <span className="block font-semibold text-slate-900">{v.name}</span>
                         <span className="block text-xs text-slate-600">{v.minutes} min · {v.price === 0 ? "Free" : rm(v.price)}</span>
                         <span className="block text-xs text-slate-500">{v.blurb}</span>
@@ -252,7 +252,7 @@ export default function StudioTab() {
                   <p className="mb-2 text-sm font-medium text-slate-700">Choose a trainer</p>
                   <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-3">
                     {TRAINERS.map((t) => (
-                      <button key={t.id} type="button" aria-pressed={trainerId === t.id} onClick={() => setTrainerId(t.id)} className={`min-h-11 min-w-0 rounded-lg border px-3 py-2 text-left text-sm ${trainerId === t.id ? "border-emerald-600 bg-emerald-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
+                      <button key={t.id} type="button" aria-pressed={trainerId === t.id} onClick={() => setTrainerId(t.id)} className={`min-h-11 min-w-0 rounded-lg border px-3 py-2 text-left text-sm ${trainerId === t.id ? "border-blue-600 bg-blue-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
                         <span className="block font-semibold text-slate-900">{t.name}</span>
                         <span className="block text-xs text-slate-600">{t.focus}</span>
                       </button>
@@ -318,13 +318,13 @@ export default function StudioTab() {
       <Card title={`Bookings (${s.bookings.length})`} right={<span className="text-xs text-slate-500">Cancel or reschedule any confirmed booking</span>}>
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {s.bookings.map((b) => (
-            <li key={b.id} className="min-w-0 rounded-xl border border-slate-200 p-3 sm:p-4">
+            <li key={b.id} className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="break-words font-semibold text-slate-900">{b.name} <span className="font-mono text-xs font-normal text-slate-500">#{b.id}</span></div>
                   <div className="text-sm text-slate-600">{svcOf(b.serviceId).name} · {trainerOf(b.trainerId).name} · {fmtDay(b.date)} {b.time}</div>
                 </div>
-                <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${b.status === "confirmed" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-300 bg-slate-100 text-slate-600"}`}>{b.status === "confirmed" ? "Confirmed" : "Cancelled"}</span>
+                <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${b.status === "confirmed" ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-300 bg-slate-100 text-slate-600"}`}>{b.status === "confirmed" ? "Confirmed" : "Cancelled"}</span>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {b.status === "confirmed" && (
@@ -356,7 +356,7 @@ export default function StudioTab() {
               {expanded === b.id && b.status === "confirmed" && (
                 <div className="mt-3 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
                   <ReminderTimeline b={b} />
-                  <div><button type="button" className={btnSecondary} onClick={() => downloadText(`${b.id}.ics`, buildIcs(b), "text/calendar")}>⬇ Download .ics</button></div>
+                  <div><button type="button" className={btnSecondary} onClick={() => downloadText(`${b.id}.ics`, buildIcs(b), "text/calendar")}>Download .ics</button></div>
                 </div>
               )}
             </li>

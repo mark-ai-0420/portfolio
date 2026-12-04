@@ -6,7 +6,7 @@ import { getServerSnapshot, getSnapshot, subscribe, update } from "@/lib/booking
 import { Card, btnPrimary, btnSecondary, inputCls } from "@/components/ops-demo/ui";
 import { DraftField, Switch, parseMoney, parseStock } from "./fields";
 
-const kindColor = { booking: "text-sky-300", store: "text-emerald-300", cms: "text-violet-300", alert: "text-amber-300", system: "text-slate-300" } as const;
+const kindColor = { booking: "text-blue-300", store: "text-blue-300", cms: "text-slate-300", alert: "text-slate-300", system: "text-slate-300" } as const;
 
 export default function CmsTab() {
   const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -39,24 +39,22 @@ export default function CmsTab() {
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
-      <p className="rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">
-        Mock CMS: edits apply instantly to the Studio and Storefront tabs (type a value, then press <kbd className="rounded border bg-white px-1">Enter</kbd> or leave the field). Everything is stored only in this browser.
-      </p>
+      <p className="text-sm text-slate-600">Edits apply instantly to the Studio and Storefront tabs. Press Enter or leave the field to save.</p>
 
       <Card title="Studio content" right={<span className="text-xs text-slate-500">Updates the Studio Booking landing</span>}>
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-          <div className="min-w-0 rounded-xl border border-slate-200 p-3">
+          <div className="min-w-0 rounded-lg border border-slate-200 p-3">
             <h4 className="text-sm font-semibold text-slate-800">Announcement banner</h4>
             <div className="mt-2 flex flex-wrap items-end gap-3">
               <DraftField id="banner-text" label="Banner text (max 140)" className="min-w-0 flex-1 basis-64" maxLength={140} value={s.banner.text} onCommit={(v) => { update((st) => log({ ...st, banner: { ...st.banner, text: v.trim() } }, "cms", `Banner text updated: “${v.trim().slice(0, 60)}”.`, now())); return null; }} />
               <div className="shrink-0"><span className="mb-1 block text-xs font-medium text-slate-600">Show banner</span><Switch label="Show announcement banner" checked={s.banner.visible} onChange={(v) => update((st) => log({ ...st, banner: { ...st.banner, visible: v } }, "cms", `Banner ${v ? "shown" : "hidden"}.`, now()))} /></div>
             </div>
-            {s.banner.visible && s.banner.text.trim() && <p className="mt-3 break-words rounded-lg bg-emerald-600 px-3 py-2 text-center text-sm font-semibold text-white">{s.banner.text}</p>}
+            {s.banner.visible && s.banner.text.trim() && <p className="mt-3 break-words rounded-lg bg-blue-600 px-3 py-2 text-center text-sm font-semibold text-white">{s.banner.text}</p>}
           </div>
 
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
             {s.plans.map((p) => (
-              <div key={p.id} className="min-w-0 rounded-xl border border-slate-200 p-3">
+              <div key={p.id} className="min-w-0 rounded-lg border border-slate-200 p-3">
                 <h4 className="text-sm font-semibold text-slate-800">Plan: {p.name}</h4>
                 <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
                   <DraftField id={`plan-name-${p.id}`} label="Name" maxLength={30} value={p.name} onCommit={(v) => { const t = v.trim(); if (t.length < 2) return "Name needs 2+ characters."; update((st) => log({ ...st, plans: st.plans.map((x) => (x.id === p.id ? { ...x, name: t } : x)) }, "cms", `Plan renamed to “${t}”.`, now())); return null; }} />
@@ -73,7 +71,7 @@ export default function CmsTab() {
       <Card title={`Products (${s.products.length})`} right={<span className="text-xs text-slate-500">Price · stock per branch · visibility</span>}>
         <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {s.products.map((p) => (
-            <li key={p.id} className={`min-w-0 rounded-xl border p-3 ${p.visible ? "border-slate-200" : "border-dashed border-slate-300 bg-slate-50"}`}>
+            <li key={p.id} className={`min-w-0 rounded-lg border p-3 ${p.visible ? "border-slate-200" : "border-dashed border-slate-300 bg-slate-50"}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0"><div className="break-words font-semibold text-slate-900">{p.name}</div><div className="text-xs text-slate-500">{p.category} · {p.visible ? "Visible in storefront" : "Hidden from storefront"}</div></div>
                 <Switch label={`Visibility of ${p.name}`} checked={p.visible} onChange={(v) => patchProduct(p.id, (x) => ({ ...x, visible: v }), `“${p.name}” ${v ? "published to" : "hidden from"} storefront.`)} />
@@ -124,11 +122,11 @@ export default function CmsTab() {
             {npErr.stock && <p className="mt-1 text-xs font-medium text-rose-700">{npErr.stock}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
-            <label className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-700"><input type="checkbox" className="h-5 w-5 accent-emerald-600" checked={np.visible} onChange={(e) => setNp({ ...np, visible: e.target.checked })} /> Visible in storefront</label>
+            <label className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-700"><input type="checkbox" className="h-5 w-5 accent-blue-600" checked={np.visible} onChange={(e) => setNp({ ...np, visible: e.target.checked })} /> Visible in storefront</label>
             <button type="submit" className={btnPrimary}>Add product</button>
             <button type="button" className={btnSecondary} onClick={() => { setNp({ name: "Coconut water 1 L", category: "Beverages", price: "7.50", stock: "24", visible: true }); setNpErr({}); }}>Fill example</button>
           </div>
-          <div role="status" aria-live="polite" className="min-h-5 text-sm font-medium text-emerald-700 sm:col-span-2 lg:col-span-4">{added}</div>
+          <div role="status" aria-live="polite" className="min-h-5 text-sm font-medium text-blue-700 sm:col-span-2 lg:col-span-4">{added}</div>
         </form>
       </Card>
 

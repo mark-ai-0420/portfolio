@@ -32,14 +32,14 @@ import { getServerSnapshot, getSnapshot, subscribe, update } from "@/lib/agency-
 const STEP_MS = 600;
 
 const outcomeTone: Record<Outcome, string> = {
-  approved: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  edited: "border-sky-200 bg-sky-50 text-sky-800",
+  approved: "border-blue-200 bg-blue-50 text-blue-800",
+  edited: "border-blue-200 bg-blue-50 text-blue-800",
   cancelled: "border-slate-300 bg-slate-100 text-slate-700",
 };
 
 function OutputView({ card }: { card: OutputCard }) {
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+    <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="break-words text-sm font-semibold text-slate-900">{card.title}</div>
@@ -49,7 +49,7 @@ function OutputView({ card }: { card: OutputCard }) {
       </div>
       <pre tabIndex={0} aria-label={`Sample output for ${card.runLabel}`} className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-900 p-3 font-mono text-xs leading-relaxed text-slate-100">{card.md}</pre>
       <div className="mt-3">
-        <button type="button" className={btnPrimary} onClick={() => downloadText(outputFilename(card), card.md, "text/markdown")}>⬇ Download .md</button>
+        <button type="button" className={btnPrimary} onClick={() => downloadText(outputFilename(card), card.md, "text/markdown")}>Download .md</button>
       </div>
     </div>
   );
@@ -151,7 +151,7 @@ export default function RunTab() {
                 aria-pressed={scenarioId === x.id}
                 disabled={busy}
                 onClick={() => setScenarioId(x.id)}
-                className={`min-h-11 min-w-0 rounded-lg border px-3 py-2 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${scenarioId === x.id ? "border-emerald-600 bg-emerald-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}
+                className={`min-h-11 min-w-0 rounded-lg border px-3 py-2 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${scenarioId === x.id ? "border-blue-600 bg-blue-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}
               >
                 <span className="block break-words font-semibold text-slate-900">{x.title}</span>
                 <span className="block break-words text-xs text-slate-600">{x.blurb}</span>
@@ -160,17 +160,17 @@ export default function RunTab() {
           </div>
           {sc.holdOption && (
             <label className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-700">
-              <input type="checkbox" className="h-5 w-5 accent-emerald-600" checked={hold} disabled={busy} onChange={(e) => setHold(e.target.checked)} />
+              <input type="checkbox" className="h-5 w-5 accent-blue-600" checked={hold} disabled={busy} onChange={(e) => setHold(e.target.checked)} />
               {sc.holdOption}
             </label>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className={btnPrimary} disabled={busy} onClick={onRun}>▶ Run workflow</button>
+            <button type="button" className={btnPrimary} disabled={busy} onClick={onRun}>Run workflow</button>
             {run && run.status === "done" && (
               <button type="button" className={btnSecondary} onClick={() => setRun(null)}>Clear run</button>
             )}
           </div>
-          <p className="mt-3 text-xs text-slate-500">Simulated. Steps run on a timer, nothing is sent or merged, and no data leaves this page. A run that is still in flight is not resumed after a reload.</p>
+          <p className="mt-3 text-xs text-slate-500">Simulated: nothing is sent or merged.</p>
         </Card>
 
         {run && (
@@ -182,18 +182,18 @@ export default function RunTab() {
                 return (
                   <span key={a} className="inline-flex items-center gap-1.5">
                     {i > 0 && <span aria-hidden className="text-slate-400">→</span>}
-                    <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${active ? "animate-pulse border-amber-300 bg-amber-50 text-amber-900" : done ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-500"}`}>{actorName(a)}</span>
+                    <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${active ? "border-blue-600 bg-white text-blue-800" : done ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-200 bg-slate-50 text-slate-500"}`}>{actorName(a)}</span>
                   </span>
                 );
               })}
             </div>
 
             {(gateStep || run.status === "editing") && (
-              <div role="region" aria-label="Approval gate" className="mt-4 min-w-0 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 sm:p-4">
-                <div className="text-sm font-bold text-amber-900">Approval gate · {run.steps[run.idx] && run.steps[run.idx].kind === "gate" ? (run.steps[run.idx] as { prompt: string }).prompt : ""}</div>
+              <div role="region" aria-label="Approval gate" className="mt-4 min-w-0 rounded-lg border-2 border-blue-600 bg-blue-50 p-3 sm:p-4">
+                <div className="text-sm font-bold text-slate-900">Approval gate · {run.steps[run.idx] && run.steps[run.idx].kind === "gate" ? (run.steps[run.idx] as { prompt: string }).prompt : ""}</div>
                 {run.status === "gate" ? (
                   <>
-                    <pre aria-label="Draft awaiting approval" className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-amber-200 bg-white p-3 font-sans text-sm text-slate-800">{run.gateDraft}</pre>
+                    <pre aria-label="Draft awaiting approval" className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-white p-3 font-sans text-sm text-slate-800">{run.gateDraft}</pre>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button type="button" className={btnPrimary} onClick={onApprove}>Approve</button>
                       <button type="button" className={btnSecondary} onClick={onStartEdit}>Edit</button>
@@ -219,7 +219,7 @@ export default function RunTab() {
             <div role="log" aria-live="polite" aria-label="Live log" className="mt-4 max-h-72 min-w-0 overflow-y-auto rounded-lg bg-slate-900 p-3 font-mono text-xs leading-relaxed">
               {run.log.length === 0 && <div className="text-slate-400">Starting…</div>}
               {run.log.map((l, i) => (
-                <div key={i} className={`break-words ${l.kind === "decision" ? "text-sky-300" : l.kind === "gate" ? "text-amber-300" : "text-emerald-200"}`}>
+                <div key={i} className={`break-words ${l.kind === "decision" ? "text-blue-300" : l.kind === "gate" ? "text-slate-300" : "text-blue-200"}`}>
                   <span className="text-slate-400">{String(i + 1).padStart(2, "0")} </span>
                   {l.from && l.from !== l.actor ? <span className="text-slate-400">{actorName(l.from)} → </span> : null}
                   <span className="font-semibold">{actorName(l.actor)}:</span> {l.text}
@@ -249,7 +249,7 @@ export default function RunTab() {
                     <div className="break-words text-sm font-medium text-slate-900">{o.runLabel} · {o.title}</div>
                     <div className="text-xs text-slate-500">{OUTCOME_LABEL[o.outcome]} · {fmtStamp(o.ts)} PHT</div>
                   </div>
-                  <button type="button" className={btnSecondary} onClick={() => downloadText(outputFilename(o), o.md, "text/markdown")}>⬇ .md</button>
+                  <button type="button" className={btnSecondary} onClick={() => downloadText(outputFilename(o), o.md, "text/markdown")}>.md</button>
                 </li>
               ))}
             </ul>

@@ -25,5 +25,5 @@ export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "Mark Herson F. Huelgas — Tech VA & Automation Specialist",
+  alt: "Mark Huelgas — Tech VA & Automation Specialist",
 };

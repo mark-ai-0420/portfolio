@@ -117,7 +117,7 @@ export default function QuoteTab() {
                 onClick={() => applyPreset(p.key)}
                 aria-pressed={presetKey === p.key}
                 className={`min-h-11 rounded-lg border px-3 py-2 text-left text-sm transition ${
-                  presetKey === p.key ? "border-emerald-600 bg-emerald-50" : "border-slate-300 bg-white hover:bg-slate-50"
+                  presetKey === p.key ? "border-blue-600 bg-blue-50" : "border-slate-300 bg-white hover:bg-slate-50"
                 }`}
               >
                 <span className="block font-semibold text-slate-900">{p.title}</span>
@@ -186,7 +186,7 @@ export default function QuoteTab() {
           </Field>
           <div className="flex flex-wrap gap-2 sm:col-span-2">
             <button type="submit" className={btnPrimary} disabled={running}>
-              {running ? "Running…" : "▶ Run Automation"}
+              {running ? "Running…" : "Run Automation"}
             </button>
             <button
               type="button"
@@ -216,11 +216,11 @@ export default function QuoteTab() {
               const done = step > i;
               const active = step === i;
               return (
-                <li key={s.key} className={`rounded-lg border p-3 text-sm ${done ? "border-emerald-200 bg-emerald-50" : active ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-slate-50"}`}>
+                <li key={s.key} className={`rounded-lg border p-3 text-sm ${done ? "border-blue-200 bg-blue-50" : active ? "border-slate-300 bg-slate-50" : "border-slate-200 bg-slate-50"}`}>
                   <div className="flex items-center gap-2 font-semibold text-slate-900">
                     <span
                       aria-hidden
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${done ? "bg-emerald-600" : active ? "animate-pulse bg-amber-500" : "bg-slate-400"}`}
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${done ? "bg-blue-600" : active ? "bg-slate-500" : "bg-slate-400"}`}
                     >
                       {done ? "✓" : i + 1}
                     </span>
@@ -241,10 +241,10 @@ export default function QuoteTab() {
             selected && (
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={btnSecondary} onClick={() => downloadText(`${selected.id}.md`, quoteToMarkdown(selected), "text/markdown")}>
-                  ⬇ .md
+                  Download .md
                 </button>
                 <button type="button" className={btnSecondary} onClick={() => downloadText(`${selected.id}.json`, quoteToJson(selected), "application/json")}>
-                  ⬇ .json
+                  Download .json
                 </button>
               </div>
             )
@@ -252,10 +252,10 @@ export default function QuoteTab() {
         >
           {selected ? (
             <>
-              <div className="rounded-xl border border-slate-200">
-                <div className="flex flex-wrap items-start justify-between gap-2 rounded-t-xl bg-[#0f2a4a] p-4 text-white">
+              <div className="rounded-lg border border-slate-200">
+                <div className="flex flex-wrap items-start justify-between gap-2 rounded-t-lg bg-slate-900 p-4 text-white">
                   <div className="min-w-0">
-                    <div className="text-xs uppercase tracking-wider text-emerald-300">Quote · Demo Data</div>
+                    <div className="text-xs uppercase tracking-wider text-slate-300">Quote · Demo Data</div>
                     <div className="break-words text-lg font-bold">{selected.intake.businessName}</div>
                     <div className="break-words text-sm text-slate-200">
                       {selected.intake.contactName} · {selected.intake.suburb}, {selected.intake.state}
@@ -282,11 +282,11 @@ export default function QuoteTab() {
                         <td className="pt-2 text-slate-600">GST (10%)</td>
                         <td className="pt-2 text-right tabular-nums">{money(selected.gst)}</td>
                       </tr>
-                      <tr className="font-bold text-[#0f2a4a]">
+                      <tr className="font-bold text-slate-900">
                         <td className="pt-1">Total (AUD)</td>
                         <td className="pt-1 text-right tabular-nums">{money(selected.total)}</td>
                       </tr>
-                      <tr className="text-emerald-700">
+                      <tr className="text-blue-700">
                         <td className="pt-1">Deposit to confirm (20%)</td>
                         <td className="pt-1 text-right tabular-nums">{money(selected.deposit)}</td>
                       </tr>
@@ -306,7 +306,7 @@ export default function QuoteTab() {
                       type="button"
                       onClick={() => setSelectedId(q.id)}
                       aria-pressed={q.id === selected.id}
-                      className={`flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm ${q.id === selected.id ? "border-emerald-600 bg-emerald-50" : "border-slate-200 hover:bg-slate-50"}`}
+                      className={`flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm ${q.id === selected.id ? "border-blue-600 bg-blue-50" : "border-slate-200 hover:bg-slate-50"}`}
                     >
                       <span className="min-w-0 truncate">
                         <span className="font-semibold">{q.id}</span> · {q.intake.businessName.replace(" (Demo)", "")}
@@ -340,7 +340,7 @@ function Field({ label, id, error, children, className = "" }: { label: string; 
 
 export function RunLog() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const colors = { info: "text-slate-300", success: "text-emerald-300", warn: "text-amber-300", alert: "text-rose-300" } as const;
+  const colors = { info: "text-slate-300", success: "text-blue-300", warn: "text-slate-300", alert: "text-rose-300" } as const;
   return (
     <Card title="Live run log" right={<span className="text-xs text-slate-500">{state.log.length} events · times in PHT (UTC+8)</span>}>
       <div role="log" aria-live="polite" className="max-h-72 overflow-y-auto rounded-lg bg-slate-900 p-3 font-mono text-xs leading-relaxed">

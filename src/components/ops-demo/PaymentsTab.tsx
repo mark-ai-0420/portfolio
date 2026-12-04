@@ -11,9 +11,9 @@ const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 
 const badge: Record<PaymentStatus | "retrying", string> = {
   failed: "border-rose-200 bg-rose-50 text-rose-800",
-  retrying: "border-amber-300 bg-amber-50 text-amber-900",
-  recovered: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  escalated: "border-violet-200 bg-violet-50 text-violet-800",
+  retrying: "border-slate-300 bg-slate-50 text-slate-900",
+  recovered: "border-blue-200 bg-blue-50 text-blue-800",
+  escalated: "border-slate-200 bg-slate-50 text-slate-800",
 };
 const badgeText: Record<PaymentStatus | "retrying", string> = {
   failed: "Failed · queued",
@@ -104,13 +104,13 @@ export default function PaymentsTab() {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label="In failed queue" value={`${d.pending} · ${money(d.pendingValue)}`} tone="amber" />
-        <Stat label="Recovered" value={`${d.recovered} · ${money(d.recoveredValue)}`} tone="emerald" />
+        <Stat label="In failed queue" value={`${d.pending} · ${money(d.pendingValue)}`} tone="slate" />
+        <Stat label="Recovered" value={`${d.recovered} · ${money(d.recoveredValue)}`} tone="blue" />
         <Stat label="Escalated" value={`${d.escalated} · ${money(d.escalatedValue)}`} tone="rose" />
-        <Stat label="Recovery rate" value={d.recoveryRate === null ? "—" : `${d.recoveryRate}%`} tone="navy" />
+        <Stat label="Recovery rate" value={d.recoveryRate === null ? "—" : `${d.recoveryRate}%`} tone="slate" />
         <div className="col-span-2 flex items-stretch lg:col-span-1">
           <button type="button" className={`${btnPrimary} w-full`} onClick={() => void cycle()} disabled={busy || failedQueue.length === 0}>
-            {busy ? "Running…" : failedQueue.length ? "▶ Simulate Retry Cycle" : "Queue is clear"}
+            {busy ? "Running…" : failedQueue.length ? "Simulate Retry Cycle" : "Queue is clear"}
           </button>
         </div>
       </div>
@@ -121,7 +121,7 @@ export default function PaymentsTab() {
             const step = active[m.id];
             const status: PaymentStatus | "retrying" = step !== undefined ? "retrying" : m.status;
             return (
-              <li key={m.id} className="min-w-0 rounded-xl border border-slate-200 p-3 sm:p-4">
+              <li key={m.id} className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="break-words font-semibold text-slate-900">
@@ -137,7 +137,7 @@ export default function PaymentsTab() {
                 {step !== undefined && (
                   <ol className="mt-3 grid gap-1.5 sm:grid-cols-4" aria-label={`Retry progress for ${m.id}`}>
                     {STEP_LABELS.map((label, i) => (
-                      <li key={label} className={`rounded-md px-2 py-1.5 text-xs font-medium ${i < step ? "bg-emerald-50 text-emerald-800" : i === step ? "animate-pulse bg-amber-50 text-amber-900" : "bg-slate-50 text-slate-400"}`}>
+                      <li key={label} className={`rounded-md px-2 py-1.5 text-xs font-medium ${i < step ? "bg-blue-50 text-blue-800" : i === step ? "bg-slate-50 text-slate-900" : "bg-slate-50 text-slate-400"}`}>
                         {i < step ? "✓ " : ""}
                         {label}
                       </li>
@@ -167,9 +167,9 @@ export default function PaymentsTab() {
           <div className="grid gap-3 lg:grid-cols-2">
             <pre className="min-w-0 whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-sm text-slate-800">{preview.reminderPreview}</pre>
             {preview.alertPreview ? (
-              <pre className="min-w-0 whitespace-pre-wrap break-words rounded-lg border border-violet-200 bg-violet-50 p-3 font-sans text-sm text-slate-800">{preview.alertPreview}</pre>
+              <pre className="min-w-0 whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-sm text-slate-800">{preview.alertPreview}</pre>
             ) : (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">Recovered on attempt 2 — no ops escalation needed for this member.</div>
+              <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">Recovered on attempt 2 — no ops escalation needed for this member.</div>
             )}
           </div>
         ) : (

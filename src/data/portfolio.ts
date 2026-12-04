@@ -1,5 +1,5 @@
 export const PROFILE = {
-  name: "Mark Herson F. Huelgas",
+  name: "Mark Huelgas",
   title: "Tech VA & Automation Specialist",
   base: "Asia/Manila (UTC+8)",
   regions: "APAC, AU & EMEA direct clients",
@@ -18,12 +18,12 @@ export const CONTACT = {
 };
 
 export const OFFERS = [
-  { title: "Admin VA", body: "Inbox, calendar, documents and reporting handled with clear written updates." },
-  { title: "Tech VA", body: "Site, form, CRM and tool setup — the technical tasks a lean team never gets to." },
-  { title: "Tech Consultation", body: "Scoping, stack choice and a build plan before you spend on development." },
-  { title: "Automation", body: "Make, Zapier and n8n workflows with error handling, alerts and daily summaries." },
-  { title: "Website Design", body: "Fast, mobile-first sites and booking pages in Next.js, Webflow, WordPress or Shopify." },
-  { title: "AI Workflows & Bots", body: "Human-in-the-loop AI steps for quoting, reporting and customer replies." },
+  { title: "Admin VA", body: "Inbox, calendar, documents and reporting, with clear written updates." },
+  { title: "Tech VA", body: "Site, form, CRM and tool setup your team never gets to." },
+  { title: "Tech Consultation", body: "Scoping, stack choice and a build plan before you spend." },
+  { title: "Automation", body: "Make, Zapier and n8n workflows with alerts and error handling." },
+  { title: "Website Design", body: "Fast, mobile-first sites in Next.js, Webflow, WordPress or Shopify." },
+  { title: "AI Workflows & Bots", body: "Human-in-the-loop AI for quoting, reporting and replies." },
 ];
 
 export const BUILD_STACK = ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Webflow", "WordPress", "Shopify"];
@@ -31,9 +31,9 @@ export const AI_CODING = ["Codex", "Antigravity", "Claude", "Grok Build"];
 export const AI_ASSISTED = ["Notion", "ClickUp", "GoHighLevel"];
 
 export const TERMS = [
-  { title: "Direct clients only", body: "You work with me — no agency middlemen." },
-  { title: "APAC / AU / EMEA coverage", body: "Based in Manila (UTC+8), overlapping Australian and European working hours." },
-  { title: "Transparent pricing", body: "Fixed-price projects or hourly, quoted up front in writing." },
+  { title: "Direct clients only", body: "You work with me. No agency middlemen." },
+  { title: "APAC / AU / EMEA coverage", body: "Manila-based (UTC+8), overlapping Australian and European hours." },
+  { title: "Transparent pricing", body: "Fixed price or hourly, quoted in writing." },
 ];
 
 export const TULONG = {
