@@ -6,7 +6,7 @@ This file is the committed-safe brief. It has no machine paths, no private proje
 
 ## Guardrails
 
-- Local preview only until a public origin is approved. No repository creation, push, or production deploy is implied by this tree.
+- Live demo: [https://portfolio-eight-jade-f3hwfbtloj.vercel.app](https://portfolio-eight-jade-f3hwfbtloj.vercel.app) (Vercel production, verified 4 Dec 2026).
 - Demos store state in the browser (`localStorage`) and fall back to the seed if the stored shape is invalid.
 - Each demo is badged **Demo Data** and has **Reset Demo**.
 - Blueprints use example.com placeholders and contain no credentials. n8n and Make files are structurally validated offline and are **not import-tested**. SQL files are parsed only, never executed against a database.
