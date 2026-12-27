@@ -38,7 +38,7 @@ export default function ArchitectureTab() {
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-      <Card title="Hub-and-spoke agent team" right={<span className="text-xs text-slate-500">Select a role</span>}>
+      <Card title="Hub-and-spoke agent team" right={<span className="text-xs text-slate-600">Select a role</span>}>
         <div className="relative min-w-0">
           <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
             {CENTRES.map(([x, y], i) =>
@@ -61,14 +61,14 @@ export default function ArchitectureTab() {
                   } ${active ? "ring-4 ring-blue-300" : ""}`}
                 >
                   <span className="break-words text-xs font-bold leading-tight sm:text-sm">{r.name}</span>
-                  <span className={`mt-0.5 break-words text-[10px] leading-tight sm:text-xs ${hub ? "text-white" : "text-slate-500"}`}>{r.tag}</span>
+                  <span className={`mt-0.5 break-words text-xs leading-tight sm:text-xs ${hub ? "text-white" : "text-slate-600"}`}>{r.tag}</span>
                 </button>
               );
             })}
           </div>
         </div>
         <div className="mt-5 flex min-w-0 flex-col items-center gap-1">
-          <span aria-hidden className="text-xs text-slate-400">▲ every send, merge or publish ▲</span>
+          <span aria-hidden className="text-xs text-slate-600">▲ every send, merge or publish ▲</span>
           <button
             type="button"
             aria-pressed={sel === "human"}
@@ -107,7 +107,7 @@ export default function ArchitectureTab() {
                     <th scope="row" className="px-3 py-2 font-semibold text-slate-900">{r.name}</th>
                     {r.perms!.map((p, i) => (
                       <td key={CAPS[i].id} className="px-2 py-2">
-                        <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${permStyle[p]}`}>{permText[p]}</span>
+                        <span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold ${permStyle[p]}`}>{permText[p]}</span>
                       </td>
                     ))}
                   </tr>
@@ -115,7 +115,7 @@ export default function ArchitectureTab() {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-slate-500">Auto = acts alone. Needs approval = drafts only. Never = blocked by policy.</p>
+          <p className="mt-2 text-xs text-slate-600">Auto = acts alone. Needs approval = drafts only. Never = blocked by policy.</p>
         </Card>
       </div>
     </div>

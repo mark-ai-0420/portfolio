@@ -34,13 +34,13 @@ function MapPlaceholder({ branchId }: { branchId: BranchId }) {
       {BRANCHES.map((b) => (
         <span
           key={b.id}
-          className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[10px] font-bold text-white ${b.id === branchId ? "h-8 w-8 bg-blue-600 ring-2 ring-blue-200" : "h-6 w-6 bg-slate-500"}`}
+          className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-bold text-white ${b.id === branchId ? "h-8 w-8 bg-blue-600 ring-2 ring-blue-200" : "h-6 w-6 bg-slate-500"}`}
           style={{ left: `${b.pin.x}%`, top: `${b.pin.y}%` }}
         >
           {b.id.slice(1)}
         </span>
       ))}
-      <span className="absolute bottom-1.5 right-2 rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-slate-500">Map placeholder · no external API</span>
+      <span className="absolute bottom-1.5 right-2 rounded bg-white/80 px-1.5 py-0.5 text-xs text-slate-600">Map placeholder · no external API</span>
     </div>
   );
 }
@@ -154,14 +154,14 @@ export default function StoreTab() {
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
-      <Card title="1 · Choose a branch" right={<span className="text-xs text-slate-500">Stock and prices are per branch</span>}>
+      <Card title="1 · Choose a branch" right={<span className="text-xs text-slate-600">Stock and prices are per branch</span>}>
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2" role="radiogroup" aria-label="Branch">
             {BRANCHES.map((b) => (
               <button key={b.id} type="button" role="radio" aria-checked={b.id === branch.id} onClick={() => chooseBranch(b.id)} className={`min-h-11 min-w-0 rounded-lg border p-3 text-left text-sm transition ${b.id === branch.id ? "border-blue-600 bg-blue-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
                 <span className="block font-semibold text-slate-900">{b.id.slice(1)}. {b.name}</span>
                 <span className="block break-words text-slate-600">{b.address}</span>
-                <span className="block text-xs text-slate-500">{b.hours}</span>
+                <span className="block text-xs text-slate-600">{b.hours}</span>
               </button>
             ))}
           </div>
@@ -186,13 +186,13 @@ export default function StoreTab() {
               <div className="flex justify-between"><dt>{order.fulfilment === "pickup" ? "Pickup" : "Delivery"}</dt><dd className="tabular-nums">{order.delivery ? rm(order.delivery) : "Free"}</dd></div>
               <div className="flex justify-between text-base font-bold text-slate-900"><dt>Total (not charged)</dt><dd className="tabular-nums">{rm(order.total)}</dd></div>
             </dl>
-            <p className="mt-2 text-xs text-slate-500">Placed {fmtTs(order.createdAt)} PHT · for {order.customer}. Check the Mock CMS tab to see stock reduced and the activity log updated.</p>
+            <p className="mt-2 text-xs text-slate-600">Placed {fmtTs(order.createdAt)} PHT · for {order.customer}. Check the Mock CMS tab to see stock reduced and the activity log updated.</p>
             <button type="button" className={`${btnPrimary} mt-4`} onClick={() => { setStage("shop"); setLastOrderId(null); setCust({ name: "", address: "" }); }}>Start a new order</button>
           </div>
         </Card>
       ) : (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <Card title={`2 · Catalogue — ${branch.name}`} right={<span className="text-xs text-slate-500">{shown.length} product{shown.length === 1 ? "" : "s"}</span>}>
+          <Card title={`2 · Catalogue — ${branch.name}`} right={<span className="text-xs text-slate-600">{shown.length} product{shown.length === 1 ? "" : "s"}</span>}>
             <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="min-w-0">
                 <label htmlFor="st-search" className="sr-only">Search products</label>
@@ -223,7 +223,7 @@ export default function StoreTab() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="break-words font-semibold text-slate-900">{p.name}</div>
-                          <div className="text-xs text-slate-500">{p.category}</div>
+                          <div className="text-xs text-slate-600">{p.category}</div>
                         </div>
                         <div className="shrink-0 font-bold tabular-nums text-slate-900">{rm(p.price)}</div>
                       </div>
@@ -286,7 +286,7 @@ export default function StoreTab() {
                         <button type="button" aria-label={`Increase ${l.product.name}`} className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 text-lg font-bold hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" disabled={l.qty >= l.product.stock[branch.id]} onClick={() => setQty(l.product.id, l.qty + 1)}>+</button>
                         <button type="button" className="ml-auto min-h-11 px-2 text-xs font-semibold text-rose-700 hover:underline" onClick={() => setQty(l.product.id, 0)}>Remove</button>
                       </div>
-                      <div className="text-xs text-slate-500">{rm(l.product.price)} each · max {l.product.stock[branch.id]} here</div>
+                      <div className="text-xs text-slate-600">{rm(l.product.price)} each · max {l.product.stock[branch.id]} here</div>
                     </li>
                   ))}
                 </ul>

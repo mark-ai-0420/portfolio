@@ -2,7 +2,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0f172a;
+  --foreground: #1e293b; /* slate-800: darker body copy for readability */
 }
 
 @theme inline {
@@ -10,23 +10,89 @@
   --color-foreground: var(--foreground);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  /* Readability floor: the smallest text utilities render at 14px instead of 12px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  /* Secondary text set in text-sm renders at 16px. */
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
+  /* No global smooth scrolling: route changes (e.g. "View demo") must land at the top instantly
+     instead of animating up from the previous scroll position. Same-page anchors jump instantly too. */
+  scroll-padding-top: 7.5rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Consistent keyboard focus indicator on every interactive element. */
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Skip link: off-screen until it receives keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 0.5rem;
+  background: #1d4ed8;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  transform: translateY(-200%);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline-color: #0f172a;
+}
+
+/* Accessible disclosure for live-project engineering notes. */
+details.project-details > summary {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  color: #1d4ed8;
+}
+details.project-details > summary::-webkit-details-marker {
+  display: none;
+}
+details.project-details > summary::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+details.project-details[open] > summary::before {
+  transform: rotate(45deg);
+}
+details.project-details > summary:hover {
+  text-decoration: underline;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

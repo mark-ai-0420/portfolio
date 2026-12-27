@@ -78,7 +78,7 @@ export function DraftField({
       )}
       {err && (
         <p id={`${id}-err`} role="alert" className="mt-1 text-xs font-medium text-rose-700">
-          {err} <span className="font-normal text-slate-500">(Esc to revert)</span>
+          {err} <span className="font-normal text-slate-600">(Esc to revert)</span>
         </p>
       )}
     </div>
