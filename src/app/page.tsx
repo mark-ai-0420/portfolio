@@ -33,20 +33,20 @@ const DEMOS = [
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 function Chip({ children }: { children: React.ReactNode }) {
-  return <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">{children}</span>;
+  return <span className="inline-flex items-center rounded-full border border-slate-300 bg-slate-50 px-2.5 py-1 text-sm font-medium text-slate-700">{children}</span>;
 }
 
 const linkBtnPrimary =
   "inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 const linkBtnSecondary =
   "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500";
-const textLink = "inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline";
+const textLink = "inline-flex min-h-11 items-center text-base font-semibold text-blue-700 hover:underline";
 
 function SectionHead({ title, intro }: { title: string; intro?: string }) {
   return (
     <div className="mb-8 max-w-3xl">
       <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">{title}</h2>
-      {intro && <p className="mt-2 text-slate-600">{intro}</p>}
+      {intro && <p className="mt-2 text-base text-slate-700">{intro}</p>}
     </div>
   );
 }
@@ -77,7 +77,7 @@ export default function Home() {
     <>
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <a href="#top" className="inline-flex min-h-11 min-w-0 items-center text-base font-semibold text-slate-900">
+          <a href="#main" className="inline-flex min-h-11 min-w-0 items-center text-base font-semibold text-slate-900">
             {PROFILE.name}
           </a>
           <nav aria-label="Primary" className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
@@ -104,20 +104,23 @@ export default function Home() {
         </nav>
       </header>
 
-      <main id="top" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* Hero */}
         <section className="border-b border-slate-200">
           <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
-            <p className="text-sm font-medium text-slate-500">{PROFILE.title}</p>
+            <p className="text-base font-medium text-slate-600">{PROFILE.title}</p>
             <h1 className="mt-2 max-w-4xl text-4xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-6xl">{PROFILE.name}</h1>
             <p className="mt-5 max-w-2xl text-lg text-slate-700">I build web apps, automations and AI-assisted ops for lean teams. Fast, direct, with working proof.</p>
-            <p className="mt-3 text-sm text-slate-500">
+            <p className="mt-4 max-w-3xl text-base text-slate-700 sm:text-lg">
+              Before this, I worked as a Senior Customer Success Technical Architect at Confluent, focused on cloud adoption, troubleshooting, onboarding and documentation, and as a Cloud Architect at DysrupIT/Couchbase, building proofs of concept and demos and guiding adoption. I bring the same habits to Tech VA and automation work: getting teams set up quickly, troubleshooting calmly, writing clear documentation and delivering working prototypes.
+            </p>
+            <p className="mt-3 text-base text-slate-600">
               {PROFILE.base} · {PROFILE.regions} · {PROFILE.rate}
             </p>
             <div className="mt-10 border-t border-slate-200 pt-8">
               <BookCta heading="p" />
             </div>
-            <p className="mt-8 text-sm text-slate-500">2 live production apps · 3 interactive demos · synthetic data only</p>
+            <p className="mt-8 text-base text-slate-600">2 live production apps · 3 interactive demos · synthetic data only</p>
           </div>
         </section>
 
@@ -128,11 +131,11 @@ export default function Home() {
             {OFFERS.map((o) => (
               <div key={o.title} className="border-t border-slate-200 pt-4">
                 <dt className="font-semibold text-slate-900">{o.title}</dt>
-                <dd className="mt-1 text-sm text-slate-600">{o.body}</dd>
+                <dd className="mt-1 text-base text-slate-700">{o.body}</dd>
               </div>
             ))}
           </dl>
-          <div className="mt-10 grid gap-3 text-sm text-slate-600">
+          <div className="mt-10 grid gap-3 text-base text-slate-700">
             <p>
               <span className="font-semibold text-slate-900">Build stack: </span>
               {BUILD_STACK.join(", ")}
@@ -191,11 +194,11 @@ export default function Home() {
               <li key={d.href} className="grid min-w-0 gap-3 py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8">
                 <div className="min-w-0">
                   <h3 className="text-lg font-semibold text-slate-900">
-                    <span className="text-slate-500">{i + 1}. </span>
+                    <span className="text-slate-600">{i + 1}. </span>
                     {d.title}
                   </h3>
-                  <p className="mt-1 text-slate-600">{d.does}</p>
-                  <p className="mt-1 text-sm text-slate-900">
+                  <p className="mt-1 text-base text-slate-700">{d.does}</p>
+                  <p className="mt-1 text-base text-slate-900">
                     <span className="font-semibold">Result: </span>
                     {d.result}
                   </p>
@@ -214,7 +217,7 @@ export default function Home() {
             {TERMS.map((t) => (
               <div key={t.title}>
                 <h3 className="font-semibold text-slate-900">{t.title}</h3>
-                <p className="mt-1 text-sm text-slate-600">{t.body}</p>
+                <p className="mt-1 text-base text-slate-700">{t.body}</p>
               </div>
             ))}
           </div>
@@ -235,7 +238,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-slate-200">
-        <div className="mx-auto w-full max-w-6xl px-4 py-6 text-sm text-slate-500 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-6 text-base text-slate-600 sm:px-6">
           © 2026 {PROFILE.name}. Demos use synthetic data only. TulongPH and Barangay Connect are independent civic projects.
         </div>
       </footer>
@@ -273,23 +276,58 @@ function FlagshipCard({
   proofAlt?: string;
 }) {
   return (
-    <article id={id} className="flex min-w-0 flex-col rounded-lg border border-slate-200 bg-white p-6">
+    <article id={id} className="flex h-full min-w-0 flex-col rounded-lg border border-slate-200 bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xl font-bold text-slate-900">{name}</h3>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-sm font-semibold text-blue-800">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-blue-600" />
           {badge}
         </span>
       </div>
-      <p className="mt-3 text-sm text-slate-700">{summary}</p>
-      {threadUrl && (
-        <div className="mt-4 grid min-w-0 gap-3">
-          {proofImage && (
+      <p className="mt-3 text-base text-slate-700">{summary}</p>
+      {/* Primary links sit directly under the summary so they are never buried. */}
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href={live} className={linkBtnPrimary} {...ext}>
+          Open live app ↗
+        </a>
+        <a href={repo} className={linkBtnSecondary} {...ext}>
+          View source on GitHub ↗
+        </a>
+        {threadUrl && (
+          <a
+            href={threadUrl}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-11 w-fit max-w-full items-center px-1 text-base font-semibold text-blue-700 hover:underline"
+          >
+            {threadLabel ?? "See the launch thread"} ↗
+          </a>
+        )}
+      </div>
+      {/* Engineering notes, stack and proof image stay available in a keyboard-accessible disclosure. */}
+      <div className="mt-auto pt-4">
+      <details className="project-details border-t border-slate-200 pt-2">
+        <summary>
+          {highlightsTitle}
+          <span className="sr-only"> for {name}</span>
+        </summary>
+        <div className="pb-1">
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base text-slate-700">
+            {highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {stack.map((s) => (
+              <Chip key={s}>{s}</Chip>
+            ))}
+          </div>
+          {threadUrl && proofImage && (
             <a
               href={threadUrl}
               target="_blank"
               rel="noopener"
-              className="block max-w-[20rem] min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
+              className="mt-4 block max-w-[20rem] min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
             >
               <Image
                 src={proofImage}
@@ -302,36 +340,8 @@ function FlagshipCard({
               />
             </a>
           )}
-          <a
-            href={threadUrl}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex min-h-11 w-fit max-w-full items-center font-semibold text-blue-700 hover:underline"
-          >
-            {threadLabel ?? "See the launch thread"} ↗
-          </a>
         </div>
-      )}
-      <h4 className="mt-4 text-sm font-semibold text-slate-900">{highlightsTitle}</h4>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-slate-600">
-        {highlights.map((h) => (
-          <li key={h}>{h}</li>
-        ))}
-      </ul>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {stack.map((s) => (
-          <Chip key={s}>
-            {s}
-          </Chip>
-        ))}
-      </div>
-      <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row">
-        <a href={live} className={linkBtnPrimary} {...ext}>
-          Open live app ↗
-        </a>
-        <a href={repo} className={linkBtnSecondary} {...ext}>
-          View source on GitHub ↗
-        </a>
+      </details>
       </div>
     </article>
   );

@@ -23,10 +23,10 @@ export default function BlueprintsTab({ files }: { files: BlueprintFile[] }) {
         const lines = f.content.split("\n");
         const shown = isOpen ? lines.slice(0, 80).join("\n") : "";
         return (
-          <Card key={f.filename} title={<span className="break-all font-mono text-sm">{f.filename}</span>} right={<span className="text-xs text-slate-500">{(f.bytes / 1024).toFixed(1)} KB · {lines.length} lines</span>}>
+          <Card key={f.filename} title={<span className="break-all font-mono text-sm">{f.filename}</span>} right={<span className="text-xs text-slate-600">{(f.bytes / 1024).toFixed(1)} KB · {lines.length} lines</span>}>
             <p className="text-sm font-medium text-slate-800">{f.title}</p>
             <p className="mt-1 text-sm text-slate-600">{f.description}</p>
-            <p className="mt-1 text-xs text-slate-500">{f.note}</p>
+            <p className="mt-1 text-xs text-slate-600">{f.note}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <a className={btnSecondary} href={`/blueprints/${f.filename}`} download={f.filename}>
                 Download {f.filename.split(".").pop()?.toUpperCase()}

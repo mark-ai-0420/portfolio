@@ -40,7 +40,7 @@ function DayPicker({ value, onPick }: { value: string; onPick: (d: string) => vo
             disabled={closed}
             aria-pressed={value === d}
             onClick={() => onPick(d)}
-            className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-medium transition ${value === d ? "border-blue-600 bg-blue-50 text-blue-900" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
+            className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-medium transition ${value === d ? "border-blue-600 bg-blue-50 text-blue-900" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600`}
           >
             {fmtDay(d)}
             {closed && <span className="block text-xs font-normal">Closed</span>}
@@ -64,7 +64,7 @@ function SlotGrid({ bookings, trainerId, date, value, onPick, excludeId }: { boo
             aria-pressed={value === t}
             aria-label={taken ? `${t} taken` : t}
             onClick={() => onPick(t)}
-            className={`min-h-11 rounded-lg border px-2 py-2 text-sm font-medium tabular-nums transition ${value === t ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"} disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:line-through`}
+            className={`min-h-11 rounded-lg border px-2 py-2 text-sm font-medium tabular-nums transition ${value === t ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"} disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-600 disabled:line-through`}
           >
             {t}
           </button>
@@ -79,7 +79,7 @@ function ReminderTimeline({ b }: { b: Booking }) {
   const plan = reminderPlan(b);
   return (
     <div className="min-w-0">
-      <h4 className="text-sm font-semibold text-slate-800">Automated reminder timeline <span className="font-normal text-slate-500">(simulated — never sent)</span></h4>
+      <h4 className="text-sm font-semibold text-slate-800">Automated reminder timeline <span className="font-normal text-slate-600">(simulated — never sent)</span></h4>
       <ol className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
         {plan.map((r) => (
           <li key={r.key} className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -102,10 +102,10 @@ function BookingSummary({ b }: { b: Booking }) {
   const svc = svcOf(b.serviceId);
   return (
     <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-      <div><dt className="text-xs text-slate-500">Service</dt><dd className="font-medium text-slate-900">{svc.name} · {svc.minutes} min</dd></div>
-      <div><dt className="text-xs text-slate-500">Trainer</dt><dd className="font-medium text-slate-900">{trainerOf(b.trainerId).name}</dd></div>
-      <div><dt className="text-xs text-slate-500">When (MYT, UTC+8)</dt><dd className="font-medium text-slate-900">{fmtDay(b.date, true)} · {b.time}</dd></div>
-      <div><dt className="text-xs text-slate-500">Price</dt><dd className="font-medium text-slate-900">{svc.price === 0 ? "Free" : rm(svc.price)}{b.planInterest ? ` · interested in ${b.planInterest}` : ""}</dd></div>
+      <div><dt className="text-xs text-slate-600">Service</dt><dd className="font-medium text-slate-900">{svc.name} · {svc.minutes} min</dd></div>
+      <div><dt className="text-xs text-slate-600">Trainer</dt><dd className="font-medium text-slate-900">{trainerOf(b.trainerId).name}</dd></div>
+      <div><dt className="text-xs text-slate-600">When (MYT, UTC+8)</dt><dd className="font-medium text-slate-900">{fmtDay(b.date, true)} · {b.time}</dd></div>
+      <div><dt className="text-xs text-slate-600">Price</dt><dd className="font-medium text-slate-900">{svc.price === 0 ? "Free" : rm(svc.price)}{b.planInterest ? ` · interested in ${b.planInterest}` : ""}</dd></div>
     </dl>
   );
 }
@@ -182,8 +182,8 @@ export default function StudioTab() {
           </div>
         )}
         <div className="border-b border-slate-200 bg-slate-50 px-5 py-8 sm:px-10">
-          <p className="text-sm font-medium text-slate-500">Kuala Lumpur · Demo studio</p>
-          <h2 id="studio-hero" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Lumen Fitness Studio <span className="font-medium text-slate-500">(Demo)</span></h2>
+          <p className="text-sm font-medium text-slate-600">Kuala Lumpur · Demo studio</p>
+          <h2 id="studio-hero" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Lumen Fitness Studio <span className="font-medium text-slate-600">(Demo)</span></h2>
           <p className="mt-2 max-w-2xl text-slate-600">Strength, mobility and small-group training. Book a free intro assessment.</p>
           <a href="#studio-book" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600">Book a session ↓</a>
         </div>
@@ -194,7 +194,7 @@ export default function StudioTab() {
               <article key={p.id} className={`flex min-w-0 flex-col rounded-lg border p-5 ${p.featured ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-200"}`}>
                 {p.featured && <span className="mb-2 w-fit rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-semibold text-white">Most popular</span>}
                 <h4 className="break-words text-lg font-bold text-slate-900">{p.name}</h4>
-                <p className="mt-1 text-2xl font-extrabold text-slate-900">{rm(p.price)}<span className="text-sm font-medium text-slate-500"> / month</span></p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">{rm(p.price)}<span className="text-sm font-medium text-slate-600"> / month</span></p>
                 <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
                   {p.perks.map((k) => <li key={k} className="break-words">{k}</li>)}
                 </ul>
@@ -228,7 +228,7 @@ export default function StudioTab() {
           <>
             <ol className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Booking steps">
               {STEPS.map((t, i) => (
-                <li key={t} aria-current={i === step ? "step" : undefined} className={`rounded-lg px-3 py-2 text-xs font-semibold ${i === step ? "bg-blue-600 text-white" : i < step ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-500"}`}>
+                <li key={t} aria-current={i === step ? "step" : undefined} className={`rounded-lg px-3 py-2 text-xs font-semibold ${i === step ? "bg-blue-600 text-white" : i < step ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-600"}`}>
                   {i < step ? "✓ " : `${i + 1}. `}{t}
                 </li>
               ))}
@@ -243,7 +243,7 @@ export default function StudioTab() {
                       <button key={v.id} type="button" aria-pressed={serviceId === v.id} onClick={() => setServiceId(v.id)} className={`min-h-11 min-w-0 rounded-lg border px-3 py-2 text-left text-sm ${serviceId === v.id ? "border-blue-600 bg-blue-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
                         <span className="block font-semibold text-slate-900">{v.name}</span>
                         <span className="block text-xs text-slate-600">{v.minutes} min · {v.price === 0 ? "Free" : rm(v.price)}</span>
-                        <span className="block text-xs text-slate-500">{v.blurb}</span>
+                        <span className="block text-xs text-slate-600">{v.blurb}</span>
                       </button>
                     ))}
                   </div>
@@ -263,13 +263,13 @@ export default function StudioTab() {
             )}
             {step === 1 && (
               <div>
-                <p className="mb-2 text-sm font-medium text-slate-700">Pick a date <span className="font-normal text-slate-500">(studio closed Sundays)</span></p>
+                <p className="mb-2 text-sm font-medium text-slate-700">Pick a date <span className="font-normal text-slate-600">(studio closed Sundays)</span></p>
                 <DayPicker value={date} onPick={(d) => { setDate(d); setTime(""); }} />
               </div>
             )}
             {step === 2 && (
               <div>
-                <p className="mb-2 text-sm font-medium text-slate-700">Pick a time on {fmtDay(date, true)} with {trainerOf(trainerId).name} <span className="font-normal text-slate-500">(taken slots are disabled)</span></p>
+                <p className="mb-2 text-sm font-medium text-slate-700">Pick a time on {fmtDay(date, true)} with {trainerOf(trainerId).name} <span className="font-normal text-slate-600">(taken slots are disabled)</span></p>
                 <SlotGrid bookings={s.bookings} trainerId={trainerId} date={date} value={time} onPick={setTime} />
               </div>
             )}
@@ -301,7 +301,7 @@ export default function StudioTab() {
                   <button type="button" className={btnSecondary} onClick={() => { setForm({ name: "Aiman Demo", email: "demo.member@example.com", phone: "+60 12 000 0000", note: "First time training — keen to start." }); setErrors({}); }}>Fill demo details</button>
                 </div>
                 {Object.keys(errors).length > 0 && <p role="alert" className="text-sm font-medium text-rose-700 sm:col-span-2">Please fix the highlighted fields.</p>}
-                <p className="text-xs text-slate-500 sm:col-span-2">Demo only: details stay in this browser and are never sent anywhere.</p>
+                <p className="text-xs text-slate-600 sm:col-span-2">Demo only: details stay in this browser and are never sent anywhere.</p>
               </form>
             )}
 
@@ -315,13 +315,13 @@ export default function StudioTab() {
       </Card>
 
       {/* ---- Bookings list ---- */}
-      <Card title={`Bookings (${s.bookings.length})`} right={<span className="text-xs text-slate-500">Cancel or reschedule any confirmed booking</span>}>
+      <Card title={`Bookings (${s.bookings.length})`} right={<span className="text-xs text-slate-600">Cancel or reschedule any confirmed booking</span>}>
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {s.bookings.map((b) => (
             <li key={b.id} className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="break-words font-semibold text-slate-900">{b.name} <span className="font-mono text-xs font-normal text-slate-500">#{b.id}</span></div>
+                  <div className="break-words font-semibold text-slate-900">{b.name} <span className="font-mono text-xs font-normal text-slate-600">#{b.id}</span></div>
                   <div className="text-sm text-slate-600">{svcOf(b.serviceId).name} · {trainerOf(b.trainerId).name} · {fmtDay(b.date)} {b.time}</div>
                 </div>
                 <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${b.status === "confirmed" ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-300 bg-slate-100 text-slate-600"}`}>{b.status === "confirmed" ? "Confirmed" : "Cancelled"}</span>

@@ -43,7 +43,7 @@ function OutputView({ card }: { card: OutputCard }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="break-words text-sm font-semibold text-slate-900">{card.title}</div>
-          <div className="text-xs text-slate-500">{card.runLabel} · {fmtStamp(card.ts)} PHT · {card.redactions} redaction{card.redactions === 1 ? "" : "s"}</div>
+          <div className="text-xs text-slate-600">{card.runLabel} · {fmtStamp(card.ts)} PHT · {card.redactions} redaction{card.redactions === 1 ? "" : "s"}</div>
         </div>
         <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${outcomeTone[card.outcome]}`}>{OUTCOME_LABEL[card.outcome]}</span>
       </div>
@@ -170,19 +170,19 @@ export default function RunTab() {
               <button type="button" className={btnSecondary} onClick={() => setRun(null)}>Clear run</button>
             )}
           </div>
-          <p className="mt-3 text-xs text-slate-500">Simulated: nothing is sent or merged.</p>
+          <p className="mt-3 text-xs text-slate-600">Simulated: nothing is sent or merged.</p>
         </Card>
 
         {run && (
-          <Card title={`2 · ${run.label}`} right={<span className="text-xs text-slate-500">{run.status === "done" ? (run.outcome ? OUTCOME_LABEL[run.outcome] : "Done") : run.status === "gate" || run.status === "editing" ? "Waiting for approval" : "Running…"}</span>}>
+          <Card title={`2 · ${run.label}`} right={<span className="text-xs text-slate-600">{run.status === "done" ? (run.outcome ? OUTCOME_LABEL[run.outcome] : "Done") : run.status === "gate" || run.status === "editing" ? "Waiting for approval" : "Running…"}</span>}>
             <div aria-label="Handoff" className="flex flex-wrap items-center gap-1.5">
               {actors.map((a, i) => {
                 const active = activeActor === a;
                 const done = doneActors.has(a) && !active;
                 return (
                   <span key={a} className="inline-flex items-center gap-1.5">
-                    {i > 0 && <span aria-hidden className="text-slate-400">→</span>}
-                    <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${active ? "border-blue-600 bg-white text-blue-800" : done ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-200 bg-slate-50 text-slate-500"}`}>{actorName(a)}</span>
+                    {i > 0 && <span aria-hidden className="text-slate-600">→</span>}
+                    <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${active ? "border-blue-600 bg-white text-blue-800" : done ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-200 bg-slate-50 text-slate-600"}`}>{actorName(a)}</span>
                   </span>
                 );
               })}
@@ -217,11 +217,11 @@ export default function RunTab() {
             )}
 
             <div role="log" aria-live="polite" aria-label="Live log" className="mt-4 max-h-72 min-w-0 overflow-y-auto rounded-lg bg-slate-900 p-3 font-mono text-xs leading-relaxed">
-              {run.log.length === 0 && <div className="text-slate-400">Starting…</div>}
+              {run.log.length === 0 && <div className="text-slate-300">Starting…</div>}
               {run.log.map((l, i) => (
                 <div key={i} className={`break-words ${l.kind === "decision" ? "text-blue-300" : l.kind === "gate" ? "text-slate-300" : "text-blue-200"}`}>
-                  <span className="text-slate-400">{String(i + 1).padStart(2, "0")} </span>
-                  {l.from && l.from !== l.actor ? <span className="text-slate-400">{actorName(l.from)} → </span> : null}
+                  <span className="text-slate-300">{String(i + 1).padStart(2, "0")} </span>
+                  {l.from && l.from !== l.actor ? <span className="text-slate-300">{actorName(l.from)} → </span> : null}
                   <span className="font-semibold">{actorName(l.actor)}:</span> {l.text}
                 </div>
               ))}
@@ -231,7 +231,7 @@ export default function RunTab() {
       </div>
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
-        <Card title="3 · Redacted sample output" right={<span className="text-xs text-slate-500">Every outcome produces a card</span>}>
+        <Card title="3 · Redacted sample output" right={<span className="text-xs text-slate-600">Every outcome produces a card</span>}>
           {run?.card ? (
             <OutputView card={run.card} />
           ) : (
@@ -247,7 +247,7 @@ export default function RunTab() {
                 <li key={o.id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-2.5">
                   <div className="min-w-0">
                     <div className="break-words text-sm font-medium text-slate-900">{o.runLabel} · {o.title}</div>
-                    <div className="text-xs text-slate-500">{OUTCOME_LABEL[o.outcome]} · {fmtStamp(o.ts)} PHT</div>
+                    <div className="text-xs text-slate-600">{OUTCOME_LABEL[o.outcome]} · {fmtStamp(o.ts)} PHT</div>
                   </div>
                   <button type="button" className={btnSecondary} onClick={() => downloadText(outputFilename(o), o.md, "text/markdown")}>.md</button>
                 </li>

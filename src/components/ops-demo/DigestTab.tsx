@@ -36,7 +36,7 @@ export default function DigestTab() {
           </button>
         }
       >
-        <p className="mb-3 text-xs text-slate-500">Rule-based demo; LLM step shown in the blueprint.</p>
+        <p className="mb-3 text-xs text-slate-600">Rule-based demo; LLM step shown in the blueprint.</p>
         <div role="status" aria-live="polite" className="sr-only">
           {copy === "ok" ? "Daily digest copied to clipboard" : copy === "fail" ? "Copy failed" : ""}
         </div>

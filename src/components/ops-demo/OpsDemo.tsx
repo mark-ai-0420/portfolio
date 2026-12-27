@@ -43,7 +43,7 @@ export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-6 sm:py-8">
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 focus:outline-none sm:px-6 sm:py-8">
       <DemoHeader title="Ops &amp; AI Automation Simulator" result="a priced quote, a payment-recovery log and a daily digest, built from one site-visit intake." resetMsg={resetMsg} onReset={onReset} />
       <div key={epoch}>
         <ResultStrip />
@@ -84,7 +84,7 @@ export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
       <div className="mt-6">
         <RunLog />
       </div>
-      <p className="mt-6 text-center text-xs text-slate-500">Synthetic data only. Saved in this browser; Reset Demo restores the original dataset.</p>
-    </div>
+      <p className="mt-6 text-center text-xs text-slate-600">Synthetic data only. Saved in this browser; Reset Demo restores the original dataset.</p>
+    </main>
   );
 }

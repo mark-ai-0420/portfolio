@@ -115,7 +115,7 @@ export default function PaymentsTab() {
         </div>
       </div>
 
-      <Card title="Failed-payment queue" right={<span className="text-xs text-slate-500">Attempt 1 → reminder → attempt 2 → recovered / escalated</span>}>
+      <Card title="Failed-payment queue" right={<span className="text-xs text-slate-600">Attempt 1 → reminder → attempt 2 → recovered / escalated</span>}>
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {state.members.map((m) => {
             const step = active[m.id];
@@ -125,7 +125,7 @@ export default function PaymentsTab() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="break-words font-semibold text-slate-900">
-                      {m.name} <span className="font-mono text-xs font-normal text-slate-500">#{m.id}</span>
+                      {m.name} <span className="font-mono text-xs font-normal text-slate-600">#{m.id}</span>
                     </div>
                     <div className="text-sm text-slate-600">
                       {m.plan} · <span className="font-medium tabular-nums">{money(m.amount)}</span> · {m.reason}
@@ -137,7 +137,7 @@ export default function PaymentsTab() {
                 {step !== undefined && (
                   <ol className="mt-3 grid gap-1.5 sm:grid-cols-4" aria-label={`Retry progress for ${m.id}`}>
                     {STEP_LABELS.map((label, i) => (
-                      <li key={label} className={`rounded-md px-2 py-1.5 text-xs font-medium ${i < step ? "bg-blue-50 text-blue-800" : i === step ? "bg-slate-50 text-slate-900" : "bg-slate-50 text-slate-400"}`}>
+                      <li key={label} className={`rounded-md px-2 py-1.5 text-xs font-medium ${i < step ? "bg-blue-50 text-blue-800" : i === step ? "bg-slate-50 text-slate-900" : "bg-slate-50 text-slate-600"}`}>
                         {i < step ? "✓ " : ""}
                         {label}
                       </li>
@@ -154,7 +154,7 @@ export default function PaymentsTab() {
                       View message previews
                     </button>
                   )}
-                  {m.lastRunAt && <span className="text-xs text-slate-500">{m.attempts} attempts · last run {fmtTime(m.lastRunAt)} PHT</span>}
+                  {m.lastRunAt && <span className="text-xs text-slate-600">{m.attempts} attempts · last run {fmtTime(m.lastRunAt)} PHT</span>}
                 </div>
               </li>
             );
@@ -162,7 +162,7 @@ export default function PaymentsTab() {
         </ul>
       </Card>
 
-      <Card title={preview ? `Message previews — ${preview.name} (#${preview.id})` : "Message previews"} right={<span className="text-xs text-slate-500">Nothing is ever sent</span>}>
+      <Card title={preview ? `Message previews — ${preview.name} (#${preview.id})` : "Message previews"} right={<span className="text-xs text-slate-600">Nothing is ever sent</span>}>
         {preview?.reminderPreview ? (
           <div className="grid gap-3 lg:grid-cols-2">
             <pre className="min-w-0 whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-3 font-sans text-sm text-slate-800">{preview.reminderPreview}</pre>

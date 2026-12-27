@@ -41,7 +41,7 @@ export default function CmsTab() {
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
       <p className="text-sm text-slate-600">Edits apply instantly to the Studio and Storefront tabs. Press Enter or leave the field to save.</p>
 
-      <Card title="Studio content" right={<span className="text-xs text-slate-500">Updates the Studio Booking landing</span>}>
+      <Card title="Studio content" right={<span className="text-xs text-slate-600">Updates the Studio Booking landing</span>}>
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
           <div className="min-w-0 rounded-lg border border-slate-200 p-3">
             <h4 className="text-sm font-semibold text-slate-800">Announcement banner</h4>
@@ -68,12 +68,12 @@ export default function CmsTab() {
         </div>
       </Card>
 
-      <Card title={`Products (${s.products.length})`} right={<span className="text-xs text-slate-500">Price · stock per branch · visibility</span>}>
+      <Card title={`Products (${s.products.length})`} right={<span className="text-xs text-slate-600">Price · stock per branch · visibility</span>}>
         <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {s.products.map((p) => (
             <li key={p.id} className={`min-w-0 rounded-lg border p-3 ${p.visible ? "border-slate-200" : "border-dashed border-slate-300 bg-slate-50"}`}>
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0"><div className="break-words font-semibold text-slate-900">{p.name}</div><div className="text-xs text-slate-500">{p.category} · {p.visible ? "Visible in storefront" : "Hidden from storefront"}</div></div>
+                <div className="min-w-0"><div className="break-words font-semibold text-slate-900">{p.name}</div><div className="text-xs text-slate-600">{p.category} · {p.visible ? "Visible in storefront" : "Hidden from storefront"}</div></div>
                 <Switch label={`Visibility of ${p.name}`} checked={p.visible} onChange={(v) => patchProduct(p.id, (x) => ({ ...x, visible: v }), `“${p.name}” ${v ? "published to" : "hidden from"} storefront.`)} />
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -130,10 +130,10 @@ export default function CmsTab() {
         </form>
       </Card>
 
-      <Card title="Activity log" right={<span className="text-xs text-slate-500">{s.activity.length} events · PHT (UTC+8)</span>}>
+      <Card title="Activity log" right={<span className="text-xs text-slate-600">{s.activity.length} events · PHT (UTC+8)</span>}>
         <div role="log" aria-live="polite" className="max-h-72 overflow-y-auto rounded-lg bg-slate-900 p-3 font-mono text-xs leading-relaxed">
           {s.activity.map((a) => (
-            <div key={a.id} className={`break-words ${kindColor[a.kind]}`}><span className="text-slate-500">{fmtTs(a.ts)}</span> <span className="uppercase text-slate-400">[{a.kind}]</span> {a.message}</div>
+            <div key={a.id} className={`break-words ${kindColor[a.kind]}`}><span className="text-slate-300">{fmtTs(a.ts)}</span> <span className="uppercase text-slate-300">[{a.kind}]</span> {a.message}</div>
           ))}
         </div>
       </Card>

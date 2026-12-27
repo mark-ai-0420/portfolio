@@ -44,18 +44,18 @@ export function Stat({ label, value, tone = "slate" }: { label: string; value: s
   } as const;
   return (
     <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-3">
-      <div className="truncate text-xs font-medium uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="truncate text-xs font-medium uppercase tracking-wide text-slate-600">{label}</div>
       <div className={`mt-1 truncate text-xl font-bold ${tones[tone]}`}>{value}</div>
     </div>
   );
 }
 
 export const btnPrimary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600";
 export const btnSecondary =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 disabled:cursor-not-allowed disabled:opacity-50";
 export const inputCls =
-  "block min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-2 focus:outline-blue-600/30";
+  "block min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 focus:border-blue-600 focus:outline-2 focus:outline-blue-600/30";
 
 export const tabCls = (active: boolean) =>
   `min-h-11 rounded-lg border px-3 py-2 text-sm font-semibold transition ${active ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"}`;

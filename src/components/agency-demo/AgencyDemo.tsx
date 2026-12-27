@@ -29,7 +29,7 @@ export default function AgencyDemo({ files }: { files: BlueprintFile[] }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-6 sm:py-8">
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 focus:outline-none sm:px-6 sm:py-8">
       <DemoHeader title="Agency Workflow Showcase" result="every simulated agent action is approved, edited or cancelled by a person, and logged." resetMsg={msg} onReset={onReset} />
 
       <div role="tablist" aria-label="Demo sections" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -46,7 +46,7 @@ export default function AgencyDemo({ files }: { files: BlueprintFile[] }) {
         <div role="tabpanel" id="panel-audit" aria-labelledby="tab-audit" hidden={tab !== "audit"}><AuditTab /></div>
         <div role="tabpanel" id="panel-blueprint" aria-labelledby="tab-blueprint" hidden={tab !== "blueprint"}><BlueprintsTab files={files} /></div>
       </div>
-      <p className="mt-6 text-center text-xs text-slate-500">Synthetic data only. Nothing is sent, merged or published. Saved in this browser; Reset Demo restores the original dataset.</p>
-    </div>
+      <p className="mt-6 text-center text-xs text-slate-600">Synthetic data only. Nothing is sent, merged or published. Saved in this browser; Reset Demo restores the original dataset.</p>
+    </main>
   );
 }

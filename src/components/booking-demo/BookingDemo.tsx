@@ -29,7 +29,7 @@ export default function BookingDemo({ files }: { files: BlueprintFile[] }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-6 sm:py-8">
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 focus:outline-none sm:px-6 sm:py-8">
       <DemoHeader title="Booking &amp; Multi-Branch Storefront MVP" result="a confirmed booking with a calendar file and reminder timeline, plus live stock across three branches." resetMsg={msg} onReset={onReset} />
 
       <div role="tablist" aria-label="Demo sections" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -46,7 +46,7 @@ export default function BookingDemo({ files }: { files: BlueprintFile[] }) {
         <div role="tabpanel" id="panel-cms" aria-labelledby="tab-cms" hidden={tab !== "cms"}><CmsTab /></div>
         <div role="tabpanel" id="panel-blueprints" aria-labelledby="tab-blueprints" hidden={tab !== "blueprints"}><BlueprintsTab files={files} /></div>
       </div>
-      <p className="mt-6 text-center text-xs text-slate-500">Synthetic data only. No emails, SMS or payments are sent. Saved in this browser; Reset Demo restores the original dataset.</p>
-    </div>
+      <p className="mt-6 text-center text-xs text-slate-600">Synthetic data only. No emails, SMS or payments are sent. Saved in this browser; Reset Demo restores the original dataset.</p>
+    </main>
   );
 }

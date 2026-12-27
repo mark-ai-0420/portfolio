@@ -106,7 +106,7 @@ export default function QuoteTab() {
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-      <Card title="1 · Site-visit intake" right={<span className="text-xs text-slate-500">Fake data only — stays in your browser</span>}>
+      <Card title="1 · Site-visit intake" right={<span className="text-xs text-slate-600">Fake data only — stays in your browser</span>}>
         <div className="mb-4">
           <p className="mb-2 text-sm font-medium text-slate-700">One-click presets</p>
           <div className="grid gap-2 sm:grid-cols-3">
@@ -225,7 +225,7 @@ export default function QuoteTab() {
                       {done ? "✓" : i + 1}
                     </span>
                     <span className="min-w-0 break-words">{s.label}</span>
-                    <span className="ml-auto shrink-0 text-xs font-medium text-slate-500">{done ? "done" : active ? "running…" : "waiting"}</span>
+                    <span className="ml-auto shrink-0 text-xs font-medium text-slate-600">{done ? "done" : active ? "running…" : "waiting"}</span>
                   </div>
                   {details[i] && <p className="mt-1.5 break-words pl-8 text-xs text-slate-600">{details[i]}</p>}
                 </li>
@@ -273,7 +273,7 @@ export default function QuoteTab() {
                         <tr key={l.label} className="border-b border-slate-100 align-top">
                           <td className="py-2 pr-3">
                             <div className="font-medium text-slate-900">{l.label}</div>
-                            <div className="text-xs text-slate-500">{l.detail}</div>
+                            <div className="text-xs text-slate-600">{l.detail}</div>
                           </td>
                           <td className="whitespace-nowrap py-2 text-right tabular-nums">{money(l.amount)}</td>
                         </tr>
@@ -294,7 +294,7 @@ export default function QuoteTab() {
                   </table>
                 </div>
                 <div className="break-words rounded-b-xl bg-slate-50 px-4 py-2 text-xs text-slate-600">
-                  CRM: {selected.crmId} · Drive: {selected.driveFolder} <span className="text-slate-400">(simulated)</span>
+                  CRM: {selected.crmId} · Drive: {selected.driveFolder} <span className="text-slate-600">(simulated)</span>
                 </div>
               </div>
 
@@ -342,11 +342,11 @@ export function RunLog() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const colors = { info: "text-slate-300", success: "text-blue-300", warn: "text-slate-300", alert: "text-rose-300" } as const;
   return (
-    <Card title="Live run log" right={<span className="text-xs text-slate-500">{state.log.length} events · times in PHT (UTC+8)</span>}>
+    <Card title="Live run log" right={<span className="text-xs text-slate-600">{state.log.length} events · times in PHT (UTC+8)</span>}>
       <div role="log" aria-live="polite" className="max-h-72 overflow-y-auto rounded-lg bg-slate-900 p-3 font-mono text-xs leading-relaxed">
         {state.log.map((l) => (
           <div key={l.id} className={`break-words ${colors[l.level]}`}>
-            <span className="text-slate-500">{fmtTime(l.ts)}</span> <span className="uppercase text-slate-400">[{l.source}]</span> {l.message}
+            <span className="text-slate-300">{fmtTime(l.ts)}</span> <span className="uppercase text-slate-300">[{l.source}]</span> {l.message}
           </div>
         ))}
       </div>

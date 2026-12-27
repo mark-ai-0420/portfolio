@@ -39,7 +39,7 @@ export default function AuditTab() {
           <Stat label="Cancelled" value={String(count("cancelled"))} tone="slate" />
           <Stat label="Blocked by policy" value={String(count("blocked"))} tone="rose" />
         </div>
-        <Card title="Audit timeline" right={<span className="text-xs text-slate-500" role="status" aria-live="polite">Showing {shown.length} of {s.audit.length}</span>}>
+        <Card title="Audit timeline" right={<span className="text-xs text-slate-600" role="status" aria-live="polite">Showing {shown.length} of {s.audit.length}</span>}>
           <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="min-w-0">
               <label htmlFor="f-actor" className="mb-1 block text-sm font-medium text-slate-700">Actor</label>
@@ -84,7 +84,7 @@ export default function AuditTab() {
                 <li key={a.id} className="min-w-0 rounded-lg border border-slate-200 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0 text-sm font-semibold text-slate-900">{actorName(a.actor)}</div>
-                    <div className="text-xs text-slate-500">{a.runLabel} · {fmtTs(a.ts)} PHT</div>
+                    <div className="text-xs text-slate-600">{a.runLabel} · {fmtTs(a.ts)} PHT</div>
                   </div>
                   <p className="mt-1 break-words text-sm text-slate-700">{a.action}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
