@@ -1,6 +1,6 @@
 import type { DemoState, Intake, LogEntry, Member, Quote, QuoteLine, ServiceKey, Urgency } from "./types";
 
-export const CURRENCY = "AUD";
+export const CURRENCY = "USD";
 export const GST_RATE = 0.1;
 export const DEPOSIT_RATE = 0.2;
 
@@ -100,7 +100,7 @@ export function validateIntake(i: Intake): Partial<Record<keyof Intake, string>>
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export const money = (n: number) =>
-  new Intl.NumberFormat("en-AU", { style: "currency", currency: CURRENCY }).format(n);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY }).format(n);
 
 /** Fixed-zone time formatting so server HTML and client render identically. */
 export function fmtTime(iso: string): string {

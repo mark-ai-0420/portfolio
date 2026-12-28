@@ -91,7 +91,7 @@
                 "bodyType": "raw",
                 "parseResponse": true,
                 "contentType": "application/json",
-                "data": "{\"title\":\"{{1.businessName}}\",\"amount\":{{quoteTotal}},\"currency\":\"AUD\"}",
+                "data": "{\"title\":\"{{1.businessName}}\",\"amount\":{{quoteTotal}},\"currency\":\"USD\"}",
                 "timeout": "",
                 "shareCookies": false,
                 "ca": "",
@@ -280,7 +280,7 @@
                         "channelType": "name",
                         "channelWType": "list",
                         "channelId": "#ops-alerts",
-                        "text": "Payment retry scheduled for member {{1.member_ref}} (AUD {{1.amount}}). Attempt 2 runs via the scheduled scenario; escalate if it fails."
+                        "text": "Payment retry scheduled for member {{1.member_ref}} (USD {{1.amount}}). Attempt 2 runs via the scheduled scenario; escalate if it fails."
                       },
                       "metadata": {
                         "designer": {

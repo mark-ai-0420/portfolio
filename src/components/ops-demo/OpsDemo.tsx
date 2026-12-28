@@ -7,13 +7,22 @@ import BlueprintsTab, { type BlueprintFile } from "./BlueprintsTab";
 import DigestTab from "./DigestTab";
 import PaymentsTab from "./PaymentsTab";
 import QuoteTab, { RunLog } from "./QuoteTab";
-import { DemoHeader, Stat, tabCls } from "./ui";
+import { DEMO_SHOWCASES } from "@/data/portfolio";
+import { DemoCtaBar, DemoHeader, DemoStoryBrief, Stat, tabCls } from "./ui";
+
+const DEMO = DEMO_SHOWCASES[0];
+
+const subscribeHash = (cb: () => void) => {
+  window.addEventListener("hashchange", cb);
+  return () => window.removeEventListener("hashchange", cb);
+};
+const getHash = () => window.location.hash;
 
 const TABS = [
-  { id: "quote", label: "Site-Visit-to-Quote" },
-  { id: "payments", label: "Payment Retry & Alerts" },
-  { id: "digest", label: "AI Daily Ops Summary" },
-  { id: "blueprints", label: "Exportable Blueprints" },
+  { id: "quote", label: "1. Create a Quote" },
+  { id: "payments", label: "2. Recover Failed Payments" },
+  { id: "digest", label: "3. Daily Owner Summary" },
+  { id: "blueprints", label: "4. Technical Blueprints" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -32,20 +41,46 @@ function ResultStrip() {
 
 export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
   const epoch = useSyncExternalStore(subscribeEpoch, getEpoch, () => 0);
-  const [tab, setTab] = useState<TabId>("quote");
+  const hash = useSyncExternalStore(subscribeHash, getHash, () => "");
+  const [manualTab, setManualTab] = useState<TabId | null>(null);
   const [resetMsg, setResetMsg] = useState(false);
+
+  const tab: TabId = manualTab ?? (hash === "#blueprints" ? "blueprints" : "quote");
+  const activeStory = DEMO.tabStories[tab] ?? {
+    label: DEMO.businessTitle,
+    story: DEMO.story,
+    problem: DEMO.problem,
+    solution: DEMO.solution,
+    result: DEMO.result,
+  };
 
   function onReset() {
     resetDemo();
-    setTab("quote");
+    setManualTab("quote");
     setResetMsg(true);
     window.setTimeout(() => setResetMsg(false), 3000);
   }
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 focus:outline-none sm:px-6 sm:py-8">
-      <DemoHeader title="Ops &amp; AI Automation Simulator" result="a priced quote, a payment-recovery log and a daily digest, built from one site-visit intake." resetMsg={resetMsg} onReset={onReset} />
-      <div key={epoch}>
+    <main id="main" tabIndex={-1} className="demo-shell mx-auto w-full max-w-6xl min-w-0 px-4 py-6 focus:outline-none sm:px-6 sm:py-8">
+      <DemoHeader
+        scopeId="automation"
+        title={DEMO.businessTitle}
+        subtitle={`${DEMO.tag} · Interactive business simulation (${DEMO.title})`}
+        resetMsg={resetMsg}
+        onReset={onReset}
+      />
+      <DemoStoryBrief
+        activeLabel={activeStory.label}
+        story={activeStory.story}
+        problem={activeStory.problem}
+        solution={activeStory.solution}
+        result={activeStory.result}
+        steps={DEMO.steps}
+        activeStepId={tab}
+        onSelectStep={(id) => setManualTab(id as TabId)}
+      />
+      <div key={`result-${epoch}`}>
         <ResultStrip />
       </div>
 
@@ -58,7 +93,7 @@ export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
             aria-selected={tab === t.id}
             aria-controls={`panel-${t.id}`}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => setManualTab(t.id)}
             className={tabCls(tab === t.id)}
           >
             {t.label}
@@ -66,7 +101,7 @@ export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
         ))}
       </div>
 
-      <div key={epoch} className="min-w-0">
+      <div key={`panels-${epoch}`} className="min-w-0">
         <div role="tabpanel" id="panel-quote" aria-labelledby="tab-quote" hidden={tab !== "quote"}>
           <QuoteTab />
         </div>
@@ -84,6 +119,7 @@ export default function OpsDemo({ files }: { files: BlueprintFile[] }) {
       <div className="mt-6">
         <RunLog />
       </div>
+      <DemoCtaBar title="Need an ops &amp; quote automation pipeline like this?" scopeId="automation" />
       <p className="mt-6 text-center text-xs text-slate-600">Synthetic data only. Saved in this browser; Reset Demo restores the original dataset.</p>
     </main>
   );
