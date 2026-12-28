@@ -4,7 +4,7 @@
 
 ## World & Intent
 
-**Glazed Atelier** — an architectural specification grid inspired by industrial drafting studios and glazing schedules. Built for **Mark Huelgas** (Technical Consultant & Automation Engineer) to prove senior ex-Confluent and ex-Couchbase reliability at a glance: cool alabaster ground, true `1px` matte charcoal structural rules, crisp flat inset panes, signal cobalt reserved for primary actions, and oxide amber reserved for the headline `464K+ organic views` proof highlight.
+**Glazed Atelier** — an architectural specification grid inspired by industrial drafting studios and glazing schedules. Built for **Mark Huelgas** (Technical Consultant & Automation Engineer) to prove senior enterprise architecture reliability at a glance: cool alabaster ground, true `1px` matte charcoal structural rules, crisp flat inset panes, signal cobalt reserved for primary actions, and oxide amber reserved for the headline `464K+ organic views` proof highlight.
 
 No soft SaaS drop shadows, no eyebrow kickers above display headings, no nested card soup, and no fabricated proof.
 

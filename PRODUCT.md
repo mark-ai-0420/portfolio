@@ -16,7 +16,7 @@ Mark Huelgas's direct-client consulting and automation portfolio (`https://mhuel
 
 ## Positioning
 
-Principal-led delivery combining ex-Confluent Senior Customer Success Technical Architect and ex-Couchbase/DysrupIT Cloud Architect rigor with hands-on full-stack, n8n/Make, and multi-agent AI execution, showing working software, live browser simulators, and downloadable starter blueprints before full build spend.
+Principal-led delivery combining Senior Technical Architect rigor across enterprise cloud and distributed data systems with hands-on full-stack, n8n/Make, and multi-agent AI execution, showing working software, live browser simulators, and downloadable starter blueprints before full build spend.
 
 ## Operating Context
 

@@ -116,7 +116,7 @@ export default function Home() {
                   {PROFILE.headline}
                 </h1>
                 <p className="mt-5 text-base font-medium text-[var(--ink-primary)]">
-                  Mark Huelgas · Ex-Confluent Senior Tech Architect · Ex-Couchbase Cloud Architect
+                  Mark Huelgas · Senior Technical Architect · Cloud, Data &amp; Automation Systems
                 </p>
                 <p className="mt-1.5 font-mono text-xs tracking-[0.04em] text-[var(--ink-muted)]">
                   Manila (UTC+8) · APAC / AU / EMEA

@@ -5,7 +5,7 @@ export const PROFILE = {
   subhead:
     "I scope, build, and automate internal tools, AI workflows, and client portals for lean teams. You see a working prototype before full build spend.",
   background:
-    "Former Senior Technical Architect at Confluent and Cloud Architect at Couchbase/DysrupIT. I bring the same habits directly to consulting and automation work: clear scoping, calm troubleshooting, written docs, and working prototypes.",
+    "Senior Technical Architect with deep enterprise cloud and distributed data systems experience. I bring the same habits directly to independent consulting and automation work: clear scoping, calm troubleshooting, written docs, and working prototypes.",
   base: "Asia/Manila (UTC+8)",
   regions: "APAC, AU & EMEA direct clients",
   engagementSummary: "Fixed-scope sprints, technical audits & advisory retainers",
@@ -24,8 +24,8 @@ export const CONTACT = {
 };
 
 export const CREDENTIALS = [
-  { label: "Ex-Senior Tech Architect", org: "Confluent" },
-  { label: "Ex-Cloud Architect", org: "Couchbase / DysrupIT" },
+  { label: "Senior Tech Architect", org: "Enterprise Cloud & Data" },
+  { label: "Independent Builder", org: "Selected Scoped Work" },
   { label: "464K+ Organic Launch", org: "TulongPH" },
   { label: "3 Live Simulators", org: "8 Starter Blueprints" },
 ];
