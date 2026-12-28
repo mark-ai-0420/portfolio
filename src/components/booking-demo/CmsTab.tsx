@@ -58,7 +58,7 @@ export default function CmsTab() {
                 <h4 className="text-sm font-semibold text-slate-800">Plan: {p.name}</h4>
                 <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
                   <DraftField id={`plan-name-${p.id}`} label="Name" maxLength={30} value={p.name} onCommit={(v) => { const t = v.trim(); if (t.length < 2) return "Name needs 2+ characters."; update((st) => log({ ...st, plans: st.plans.map((x) => (x.id === p.id ? { ...x, name: t } : x)) }, "cms", `Plan renamed to “${t}”.`, now())); return null; }} />
-                  <DraftField id={`plan-price-${p.id}`} label="Price (RM / month)" inputMode="decimal" value={String(p.price)} onCommit={(v) => { const n = parseMoney(v); if (n === null) return "Enter a price like 189 or 189.50."; update((st) => log({ ...st, plans: st.plans.map((x) => (x.id === p.id ? { ...x, price: n } : x)) }, "cms", `Plan “${p.name}” price set to ${rm(n)}.`, now())); return null; }} />
+                  <DraftField id={`plan-price-${p.id}`} label="Price (USD / month)" inputMode="decimal" value={String(p.price)} onCommit={(v) => { const n = parseMoney(v); if (n === null) return "Enter a price like 189 or 189.50."; update((st) => log({ ...st, plans: st.plans.map((x) => (x.id === p.id ? { ...x, price: n } : x)) }, "cms", `Plan “${p.name}” price set to ${rm(n)}.`, now())); return null; }} />
                   <DraftField id={`plan-perks-${p.id}`} label="Perks (one per line, max 6)" multiline value={p.perks.join("\n")} onCommit={(v) => { const perks = v.split("\n").map((x) => x.trim()).filter(Boolean); if (perks.length === 0) return "Add at least one perk."; if (perks.length > 6) return "Max 6 perks."; if (perks.some((x) => x.length > 60)) return "Keep each perk under 60 characters."; update((st) => log({ ...st, plans: st.plans.map((x) => (x.id === p.id ? { ...x, perks } : x)) }, "cms", `Plan “${p.name}” perks updated (${perks.length}).`, now())); return null; }} />
                   <div className="flex items-center justify-between gap-2"><span className="text-sm text-slate-700">Featured</span><Switch label={`Feature plan ${p.name}`} checked={p.featured} onChange={(v) => update((st) => log({ ...st, plans: st.plans.map((x) => (x.id === p.id ? { ...x, featured: v } : x)) }, "cms", `Plan “${p.name}” ${v ? "marked" : "unmarked"} as most popular.`, now()))} /></div>
                 </div>
@@ -77,7 +77,7 @@ export default function CmsTab() {
                 <Switch label={`Visibility of ${p.name}`} checked={p.visible} onChange={(v) => patchProduct(p.id, (x) => ({ ...x, visible: v }), `“${p.name}” ${v ? "published to" : "hidden from"} storefront.`)} />
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <DraftField id={`price-${p.id}`} label="Price (RM)" inputMode="decimal" value={p.price.toFixed(2)} onCommit={(v) => { const n = parseMoney(v); if (n === null) return "Use 0–9999.99"; if (n !== p.price) patchProduct(p.id, (x) => ({ ...x, price: n }), `“${p.name}” price ${rm(p.price)} → ${rm(n)}.`); return null; }} />
+                <DraftField id={`price-${p.id}`} label="Price (USD)" inputMode="decimal" value={p.price.toFixed(2)} onCommit={(v) => { const n = parseMoney(v); if (n === null) return "Use 0–9999.99"; if (n !== p.price) patchProduct(p.id, (x) => ({ ...x, price: n }), `“${p.name}” price ${rm(p.price)} → ${rm(n)}.`); return null; }} />
                 {BRANCH_IDS.map((b: BranchId) => (
                   <DraftField key={b} id={`stock-${p.id}-${b}`} label={`Stock · ${BRANCHES.find((x) => x.id === b)?.name.replace(" Branch", "")}`} inputMode="numeric" value={String(p.stock[b])} onCommit={(v) => {
                     const n = parseStock(v);
@@ -112,7 +112,7 @@ export default function CmsTab() {
             <select id="np-cat" className={inputCls} value={np.category} onChange={(e) => setNp({ ...np, category: e.target.value })}>{CATEGORIES_SEED.map((c) => <option key={c}>{c}</option>)}</select>
           </div>
           <div className="min-w-0">
-            <label htmlFor="np-price" className="mb-1 block text-sm font-medium text-slate-700">Price (RM)</label>
+            <label htmlFor="np-price" className="mb-1 block text-sm font-medium text-slate-700">Price (USD)</label>
             <input id="np-price" inputMode="decimal" className={inputCls} value={np.price} onChange={(e) => setNp({ ...np, price: e.target.value })} placeholder="5.50" />
             {npErr.price && <p className="mt-1 text-xs font-medium text-rose-700">{npErr.price}</p>}
           </div>

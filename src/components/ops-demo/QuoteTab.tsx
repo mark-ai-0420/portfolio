@@ -283,7 +283,7 @@ export default function QuoteTab() {
                         <td className="pt-2 text-right tabular-nums">{money(selected.gst)}</td>
                       </tr>
                       <tr className="font-bold text-slate-900">
-                        <td className="pt-1">Total (AUD)</td>
+                        <td className="pt-1">Total (USD)</td>
                         <td className="pt-1 text-right tabular-nums">{money(selected.total)}</td>
                       </tr>
                       <tr className="text-blue-700">

@@ -112,7 +112,8 @@ export const BRANCHES: Branch[] = [
 export const CATEGORIES_SEED = ["Fresh", "Dairy & Eggs", "Pantry", "Beverages", "Household"];
 
 /* ---------- formatting ---------- */
-export const rm = (n: number) => `RM ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const rm = usd;
 
 export function addDays(iso: string, n: number): string {
   const d = new Date(`${iso}T00:00:00Z`);

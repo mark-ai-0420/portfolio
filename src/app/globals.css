@@ -1,15 +1,72 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Glazed Atelier (Light Mode) */
 :root {
-  --background: #ffffff;
-  --foreground: #1e293b; /* slate-800: darker body copy for readability */
+  color-scheme: light;
+  --surface-page: #f2f4f5;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #e7ebee;
+  --surface-pill: #e6edf9;
+  --rule-strong: #14191e;
+  --rule-subtle: #cdd4da;
+  --ink-primary: #14191e;
+  --ink-secondary: #39434d;
+  --ink-muted: #56616c;
+  --ink-accent: #1644b8;
+  --accent: #1644b8;
+  --accent-hover: #103492;
+  --amber: #b84d15;
+  --amber-ink: #ffffff;
+  --invert-bg: #14191e;
+  --invert-ink: #f2f4f5;
+  --status-ok: #15803d;
+  --status-ok-bg: #edf7f0;
+  --status-ok-border: #15803d;
+
+  /* Legacy aliases for parallel edits */
+  --border-subtle: var(--rule-subtle);
+  --border-strong: var(--rule-strong);
+  --border-accent: var(--accent);
+  --ink-on-accent: #ffffff;
+}
+
+/* Glazed Atelier (Dark Mode) */
+.dark {
+  color-scheme: dark;
+  --surface-page: #0e1217;
+  --surface-elevated: #151b23;
+  --surface-subtle: #1b232e;
+  --surface-pill: rgba(59, 130, 246, 0.16);
+  --rule-strong: #394554;
+  --rule-subtle: #26303d;
+  --ink-primary: #eef2f5;
+  --ink-secondary: #c4ced8;
+  --ink-muted: #8f9ca9;
+  --ink-accent: #7cb0ff;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --amber: #c2410c;
+  --amber-ink: #ffffff;
+  --invert-bg: #eef2f5;
+  --invert-ink: #0e1217;
+  --status-ok: #4ade80;
+  --status-ok-bg: rgba(34, 197, 94, 0.12);
+  --status-ok-border: rgba(74, 222, 128, 0.4);
+
+  /* Legacy aliases for parallel edits */
+  --border-subtle: var(--rule-subtle);
+  --border-strong: var(--rule-strong);
+  --border-accent: rgba(96, 165, 250, 0.4);
+  --ink-on-accent: #ffffff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --color-background: var(--surface-page);
+  --color-foreground: var(--ink-primary);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
   /* Readability floor: the smallest text utilities render at 14px instead of 12px. */
   --text-xs: 0.875rem;
   --text-xs--line-height: 1.25rem;
@@ -19,23 +76,53 @@
 }
 
 html {
-  /* No global smooth scrolling: route changes (e.g. "View demo") must land at the top instantly
-     instead of animating up from the previous scroll position. Same-page anchors jump instantly too. */
   scroll-padding-top: 7.5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--surface-page);
+  color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.6;
+  caret-color: var(--accent);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--ink-primary);
 }
 
 /* Consistent keyboard focus indicator on every interactive element. */
 :focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+/* Flat architectural pane surface. */
+.atelier-pane {
+  background: var(--surface-elevated);
+  border: 1px solid var(--rule-strong);
+}
+
+/* Legacy studio card class mapped cleanly to flat architectural panes. */
+.studio-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--rule-strong);
+}
+
+.studio-card-hover:hover {
+  border-color: var(--accent);
 }
 
 /* Skip link: off-screen until it receives keyboard focus. */
@@ -47,8 +134,9 @@ body {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  border-radius: 0.5rem;
-  background: #1d4ed8;
+  border-radius: 0;
+  border: 1px solid var(--rule-strong);
+  background: var(--accent);
   padding: 0.5rem 1rem;
   font-weight: 600;
   color: #ffffff;
@@ -57,10 +145,10 @@ body {
 .skip-link:focus,
 .skip-link:focus-visible {
   transform: translateY(0);
-  outline-color: #0f172a;
+  outline-color: var(--ink-primary);
 }
 
-/* Accessible disclosure for live-project engineering notes. */
+/* Accessible disclosure for engineering notes & FAQ items. */
 details.project-details > summary {
   display: flex;
   min-height: 2.75rem;
@@ -68,9 +156,9 @@ details.project-details > summary {
   list-style: none;
   align-items: center;
   gap: 0.5rem;
-  border-radius: 0.5rem;
+  border-radius: 0;
   font-weight: 600;
-  color: #1d4ed8;
+  color: var(--ink-accent);
 }
 details.project-details > summary::-webkit-details-marker {
   display: none;
@@ -92,9 +180,79 @@ details.project-details > summary:hover {
   text-decoration: underline;
 }
 
+/* Dark-mode harmonization for the 3 interactive demo routes (keeping code/JSON blocks crisp). */
+.dark .demo-shell .bg-white {
+  background-color: var(--surface-elevated);
+}
+.dark .demo-shell .bg-slate-50,
+.dark .demo-shell .bg-slate-100 {
+  background-color: var(--surface-subtle);
+}
+.dark .demo-shell .bg-blue-50 {
+  background-color: var(--surface-pill);
+}
+.dark .demo-shell .bg-rose-50 {
+  background-color: rgba(225, 29, 72, 0.14);
+}
+.dark .demo-shell .border-slate-200,
+.dark .demo-shell .border-slate-300 {
+  border-color: var(--border-subtle);
+}
+.dark .demo-shell .border-blue-200 {
+  border-color: var(--border-accent);
+}
+.dark .demo-shell .border-rose-200,
+.dark .demo-shell .border-rose-300 {
+  border-color: rgba(251, 113, 133, 0.35);
+}
+.dark .demo-shell .text-slate-900,
+.dark .demo-shell .text-slate-800 {
+  color: var(--ink-primary);
+}
+.dark .demo-shell .text-slate-700 {
+  color: var(--ink-secondary);
+}
+.dark .demo-shell .text-slate-600 {
+  color: var(--ink-muted);
+}
+.dark .demo-shell .text-blue-700,
+.dark .demo-shell .text-blue-800,
+.dark .demo-shell .text-blue-900 {
+  color: var(--ink-accent);
+}
+.dark .demo-shell .text-rose-700,
+.dark .demo-shell .text-rose-800 {
+  color: #fda4af;
+}
+.dark .demo-shell input,
+.dark .demo-shell select,
+.dark .demo-shell textarea {
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+/* Guarantee high-contrast text on contact/outline buttons in dark mode. */
+.dark #contact a,
+.dark #contact button {
+  color: var(--ink-primary);
+}
+.dark #contact a[href^="mailto:"] {
+  color: #ffffff;
+}
+.dark #contact button[aria-pressed="true"] {
+  color: var(--invert-ink);
+}
+.dark #contact .text-\[var\(--ink-accent\)\] {
+  color: var(--ink-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  .studio-card-hover:hover {
+    transform: none;
   }
 }

@@ -38,7 +38,7 @@ return [{
     subtotal: round(subtotal),
     gst: round(gst),
     total: round(subtotal + gst),
-    currency: 'AUD',
+    currency: 'USD',
   },
 }];`;
 
@@ -50,9 +50,9 @@ const recovered = payments.filter((p) => p.status === 'recovered');
 const escalated = payments.filter((p) => p.status === 'escalated');
 const lines = [
   'Daily Ops Digest',
-  'Quotes generated: ' + quotes.length + ' (pipeline AUD ' + sum(quotes, 'total').toFixed(2) + ')',
-  'Payments recovered: ' + recovered.length + ' (AUD ' + sum(recovered, 'amount').toFixed(2) + ')',
-  'Payments escalated: ' + escalated.length + ' (AUD ' + sum(escalated, 'amount').toFixed(2) + ' at risk)',
+  'Quotes generated: ' + quotes.length + ' (pipeline USD ' + sum(quotes, 'total').toFixed(2) + ')',
+  'Payments recovered: ' + recovered.length + ' (USD ' + sum(recovered, 'amount').toFixed(2) + ')',
+  'Payments escalated: ' + escalated.length + ' (USD ' + sum(escalated, 'amount').toFixed(2) + ' at risk)',
 ];
 return [{ json: { text: lines.join('\\n') } }];`;
 
@@ -144,7 +144,7 @@ const nodes = [
   n("a1000000-0000-4000-8000-00000000001c", "Alert Ops (Slack)", "n8n-nodes-base.slack", 2.3, [2160, 560], {
     select: "channel",
     channelId: { __rl: true, mode: "name", value: "#ops-alerts" },
-    text: "=🚨 Payment escalated — member {{ $('Get Failed Payments').item.json.member_ref }} · AUD {{ $('Get Failed Payments').item.json.amount }} at risk. Suggested: call within 24h.",
+    text: "=🚨 Payment escalated — member {{ $('Get Failed Payments').item.json.member_ref }} · USD {{ $('Get Failed Payments').item.json.amount }} at risk. Suggested: call within 24h.",
     otherOptions: {},
   }),
 
@@ -263,7 +263,7 @@ const make = {
                 bodyType: "raw",
                 parseResponse: true,
                 contentType: "application/json",
-                data: '{"title":"{{1.businessName}}","amount":{{quoteTotal}},"currency":"AUD"}',
+                data: '{"title":"{{1.businessName}}","amount":{{quoteTotal}},"currency":"USD"}',
                 timeout: "",
                 shareCookies: false,
                 ca: "",
@@ -384,7 +384,7 @@ const make = {
                         channelType: "name",
                         channelWType: "list",
                         channelId: "#ops-alerts",
-                        text: "Payment retry scheduled for member {{1.member_ref}} (AUD {{1.amount}}). Attempt 2 runs via the scheduled scenario; escalate if it fails.",
+                        text: "Payment retry scheduled for member {{1.member_ref}} (USD {{1.amount}}). Attempt 2 runs via the scheduled scenario; escalate if it fails.",
                       },
                       metadata: pos(1500, 300),
                     },
