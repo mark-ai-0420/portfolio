@@ -79,7 +79,7 @@ function ReminderTimeline({ b }: { b: Booking }) {
   const plan = reminderPlan(b);
   return (
     <div className="min-w-0">
-      <h4 className="text-sm font-semibold text-slate-800">Automated reminder timeline <span className="font-normal text-slate-600">(simulated — never sent)</span></h4>
+      <h3 className="text-sm font-semibold text-slate-800">Automated reminder timeline <span className="font-normal text-slate-600">(simulated — never sent)</span></h3>
       <ol className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
         {plan.map((r) => (
           <li key={r.key} className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -193,7 +193,7 @@ export default function StudioTab() {
             {s.plans.map((p) => (
               <article key={p.id} className={`flex min-w-0 flex-col rounded-lg border p-5 ${p.featured ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-200"}`}>
                 {p.featured && <span className="mb-2 w-fit rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-semibold text-white">Most popular</span>}
-                <h4 className="break-words text-lg font-bold text-slate-900">{p.name}</h4>
+                <h3 className="break-words text-lg font-bold text-slate-900">{p.name}</h3>
                 <p className="mt-1 text-2xl font-extrabold text-slate-900">{rm(p.price)}<span className="text-sm font-medium text-slate-600"> / month</span></p>
                 <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
                   {p.perks.map((k) => <li key={k} className="break-words">{k}</li>)}

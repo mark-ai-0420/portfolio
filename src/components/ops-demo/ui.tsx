@@ -31,7 +31,7 @@ export function Card({
     >
       {(title || right) && (
         <header className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule-strong)] pb-2.5">
-          {title && <h3 className="text-base font-semibold text-[var(--ink-primary)]">{title}</h3>}
+          {title && <h2 className="text-base font-semibold text-[var(--ink-primary)]">{title}</h2>}
           {right}
         </header>
       )}
@@ -200,7 +200,7 @@ export function DemoStoryBrief({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectStep(step.id)}
-                className={`min-h-9 rounded-none border px-3 py-1 text-sm font-medium transition ${
+                className={`min-h-11 rounded-none border px-3 py-1 text-sm font-medium transition ${
                   active
                     ? "border-[var(--invert-bg)] bg-[var(--invert-bg)] text-[var(--invert-ink)]"
                     : "border-[var(--rule-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] hover:bg-[var(--surface-pill)]"

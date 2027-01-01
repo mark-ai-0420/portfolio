@@ -44,7 +44,7 @@ export default function CmsTab() {
       <Card title="Studio content" right={<span className="text-xs text-slate-600">Updates the Studio Booking landing</span>}>
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
           <div className="min-w-0 rounded-lg border border-slate-200 p-3">
-            <h4 className="text-sm font-semibold text-slate-800">Announcement banner</h4>
+            <h3 className="text-sm font-semibold text-slate-800">Announcement banner</h3>
             <div className="mt-2 flex flex-wrap items-end gap-3">
               <DraftField id="banner-text" label="Banner text (max 140)" className="min-w-0 flex-1 basis-64" maxLength={140} value={s.banner.text} onCommit={(v) => { update((st) => log({ ...st, banner: { ...st.banner, text: v.trim() } }, "cms", `Banner text updated: “${v.trim().slice(0, 60)}”.`, now())); return null; }} />
               <div className="shrink-0"><span className="mb-1 block text-xs font-medium text-slate-600">Show banner</span><Switch label="Show announcement banner" checked={s.banner.visible} onChange={(v) => update((st) => log({ ...st, banner: { ...st.banner, visible: v } }, "cms", `Banner ${v ? "shown" : "hidden"}.`, now()))} /></div>
@@ -55,7 +55,7 @@ export default function CmsTab() {
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
             {s.plans.map((p) => (
               <div key={p.id} className="min-w-0 rounded-lg border border-slate-200 p-3">
-                <h4 className="text-sm font-semibold text-slate-800">Plan: {p.name}</h4>
+                <h3 className="text-sm font-semibold text-slate-800">Plan: {p.name}</h3>
                 <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
                   <DraftField id={`plan-name-${p.id}`} label="Name" maxLength={30} value={p.name} onCommit={(v) => { const t = v.trim(); if (t.length < 2) return "Name needs 2+ characters."; update((st) => log({ ...st, plans: st.plans.map((x) => (x.id === p.id ? { ...x, name: t } : x)) }, "cms", `Plan renamed to “${t}”.`, now())); return null; }} />
                   <DraftField id={`plan-price-${p.id}`} label="Price (USD / month)" inputMode="decimal" value={String(p.price)} onCommit={(v) => { const n = parseMoney(v); if (n === null) return "Enter a price like 189 or 189.50."; update((st) => log({ ...st, plans: st.plans.map((x) => (x.id === p.id ? { ...x, price: n } : x)) }, "cms", `Plan “${p.name}” price set to ${rm(n)}.`, now())); return null; }} />
