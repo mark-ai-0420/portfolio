@@ -48,7 +48,7 @@ export function Stat({ label, value, tone = "slate" }: { label: string; value: s
   } as const;
   return (
     <div className="min-w-0 rounded-none border border-[var(--rule-strong)] bg-[var(--surface-subtle)] p-3">
-      <div className="truncate font-mono text-xs font-medium uppercase tracking-wide text-[var(--ink-muted)]">
+      <div className="break-words font-mono text-xs leading-snug font-medium uppercase tracking-wide text-[var(--ink-muted)]">
         {label}
       </div>
       <div className={`mt-1 truncate text-xl font-bold tabular-nums ${tones[tone]}`}>{value}</div>

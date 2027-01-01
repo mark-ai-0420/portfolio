@@ -124,6 +124,9 @@ export default function Home() {
                 <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                   {PROFILE.subhead}
                 </p>
+                <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {PROFILE.background}
+                </p>
 
                 <div className="mt-8 flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <a href="#contact" className={linkBtnPrimary}>
