@@ -15,7 +15,8 @@
     "validate:booking-blueprints": "node scripts/validate-booking-blueprints.mjs",
     "build:agency-blueprints": "node scripts/build-agency-blueprints.mjs",
     "validate:agency-blueprints": "node scripts/validate-agency-blueprints.mjs",
-    "validate:redaction": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-redaction.ts"
+    "validate:redaction": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-redaction.ts",
+    "postbuild": "node scripts/apply-csp-hashes.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
