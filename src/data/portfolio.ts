@@ -23,13 +23,6 @@ export const CONTACT = {
   viber: "viber://chat?number=%2B639267357919",
 };
 
-export const CREDENTIALS = [
-  { label: "Senior Tech Architect", org: "Enterprise Cloud & Data" },
-  { label: "Independent Builder", org: "Selected Scoped Work" },
-  { label: "464K+ Organic Launch", org: "TulongPH" },
-  { label: "3 Live Simulators", org: "8 Starter Blueprints" },
-];
-
 export interface ProjectPlaybook {
   id: string;
   tag: string;
