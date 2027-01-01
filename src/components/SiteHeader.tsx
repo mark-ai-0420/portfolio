@@ -92,7 +92,7 @@ export default function SiteHeader({ name }: { name: string }) {
       </div>
 
       <nav aria-label="Sections" className="border-t border-[var(--rule-subtle)] lg:hidden">
-        <ul className="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-3 py-1 font-mono text-xs font-medium">
+        <ul className="mx-auto flex max-w-[1440px] flex-wrap gap-x-1 px-2 py-1 font-mono text-xs font-medium sm:px-3">
           {NAV_ITEMS.map((n) => {
             const active = activeId === n.id;
             return (
@@ -100,7 +100,7 @@ export default function SiteHeader({ name }: { name: string }) {
                 <a
                   href={n.href}
                   aria-current={active ? "location" : undefined}
-                  className={`inline-flex min-h-11 items-center px-3 ${
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center px-2.5 sm:px-3 ${
                     active
                       ? "bg-[var(--surface-pill)] font-semibold text-[var(--ink-accent)] underline decoration-2 underline-offset-4"
                       : "text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
