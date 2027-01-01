@@ -488,7 +488,7 @@ export default function Home() {
                             <a
                               href={`/blueprints/${bp.filename}`}
                               download={bp.filename}
-                              className="flex min-h-10 w-full items-center justify-between gap-2 bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] transition hover:bg-[var(--surface-pill)]"
+                              className="flex min-h-11 w-full items-center justify-between gap-2 bg-[var(--surface-page)] px-3 py-2 text-sm text-[var(--ink-primary)] transition hover:bg-[var(--surface-pill)]"
                             >
                               <span className="truncate font-medium">{bp.label}</span>
                               <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-[var(--ink-accent)]">

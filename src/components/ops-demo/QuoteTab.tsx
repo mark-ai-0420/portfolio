@@ -298,7 +298,7 @@ export default function QuoteTab() {
                 </div>
               </div>
 
-              <h4 className="mt-4 text-sm font-semibold text-slate-800">All quotes in this demo ({state.quotes.length})</h4>
+              <h3 className="mt-4 text-sm font-semibold text-slate-800">All quotes in this demo ({state.quotes.length})</h3>
               <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5">
                 {state.quotes.map((q) => (
                   <li key={q.id} className="min-w-0">

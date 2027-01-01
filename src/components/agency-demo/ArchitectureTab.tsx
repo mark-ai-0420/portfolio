@@ -22,7 +22,7 @@ const permText: Record<Perm, string> = { auto: "Auto", gate: "Needs approval", n
 function List({ title, items, tone }: { title: string; items: string[]; tone: string }) {
   return (
     <div className="min-w-0">
-      <h4 className={`text-xs font-semibold uppercase tracking-wide ${tone}`}>{title}</h4>
+      <h3 className={`text-xs font-semibold uppercase tracking-wide ${tone}`}>{title}</h3>
       <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-slate-700">
         {items.map((i) => (
           <li key={i} className="break-words">{i}</li>

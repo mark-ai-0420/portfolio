@@ -43,7 +43,7 @@ export default function DigestTab() {
         <div className="grid gap-4 lg:grid-cols-2">
           <pre className="min-w-0 whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-4 font-sans text-sm leading-relaxed text-slate-800 select-all">{d.text}</pre>
           <div className="min-w-0">
-            <h4 className="text-sm font-semibold text-slate-800">Action items</h4>
+            <h3 className="text-sm font-semibold text-slate-800">Action items</h3>
             <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
               {d.actions.map((a) => (
                 <li key={a} className="break-words rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-950">
