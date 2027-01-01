@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import BlueprintsTab, { type BlueprintFile } from "@/components/ops-demo/BlueprintsTab";
+import dynamic from "next/dynamic";
+import type { BlueprintFile } from "@/components/ops-demo/BlueprintsTab";
 import { DEMO_SHOWCASES } from "@/data/portfolio";
 import { DemoCtaBar, DemoHeader, DemoStoryBrief, tabCls } from "@/components/ops-demo/ui";
 
@@ -13,9 +14,20 @@ const subscribeHash = (cb: () => void) => {
 };
 const getHash = () => window.location.hash;
 import { getEpoch, resetDemo, subscribeEpoch } from "@/lib/booking-demo/store";
-import CmsTab from "./CmsTab";
-import StoreTab from "./StoreTab";
 import StudioTab from "./StudioTab";
+
+// The studio tab is the default view. The other tabs are separate chunks that load
+// the first time they are opened, which keeps their code off the initial mobile load.
+function TabLoading() {
+  return (
+    <p role="status" className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+      Loading this section…
+    </p>
+  );
+}
+const StoreTab = dynamic(() => import("./StoreTab"), { loading: TabLoading });
+const CmsTab = dynamic(() => import("./CmsTab"), { loading: TabLoading });
+const BlueprintsTab = dynamic(() => import("@/components/ops-demo/BlueprintsTab"), { loading: TabLoading });
 
 const TABS = [
   { id: "studio", label: "1. Book an Appointment" },
@@ -30,8 +42,12 @@ export default function BookingDemo({ files }: { files: BlueprintFile[] }) {
   const hash = useSyncExternalStore(subscribeHash, getHash, () => "");
   const [manualTab, setManualTab] = useState<TabId | null>(null);
   const [msg, setMsg] = useState(false);
+  // Tabs stay mounted once opened, so switching away and back keeps in-progress input.
+  const [opened, setOpened] = useState<Partial<Record<TabId, boolean>>>({});
 
   const tab: TabId = manualTab ?? (hash === "#blueprints" ? "blueprints" : "studio");
+  // Remember opened tabs during render (not in an effect) so a visited tab stays mounted.
+  if (!opened[tab]) setOpened({ ...opened, [tab]: true });
   const activeStory = DEMO.tabStories[tab] ?? {
     label: DEMO.businessTitle,
     story: DEMO.story,
@@ -77,9 +93,9 @@ export default function BookingDemo({ files }: { files: BlueprintFile[] }) {
 
       <div key={epoch} className="min-w-0">
         <div role="tabpanel" id="panel-studio" aria-labelledby="tab-studio" hidden={tab !== "studio"}><StudioTab /></div>
-        <div role="tabpanel" id="panel-store" aria-labelledby="tab-store" hidden={tab !== "store"}><StoreTab /></div>
-        <div role="tabpanel" id="panel-cms" aria-labelledby="tab-cms" hidden={tab !== "cms"}><CmsTab /></div>
-        <div role="tabpanel" id="panel-blueprints" aria-labelledby="tab-blueprints" hidden={tab !== "blueprints"}><BlueprintsTab files={files} /></div>
+        <div role="tabpanel" id="panel-store" aria-labelledby="tab-store" hidden={tab !== "store"}>{opened.store || tab === "store" ? <StoreTab /> : null}</div>
+        <div role="tabpanel" id="panel-cms" aria-labelledby="tab-cms" hidden={tab !== "cms"}>{opened.cms || tab === "cms" ? <CmsTab /> : null}</div>
+        <div role="tabpanel" id="panel-blueprints" aria-labelledby="tab-blueprints" hidden={tab !== "blueprints"}>{opened.blueprints || tab === "blueprints" ? <BlueprintsTab files={files} /> : null}</div>
       </div>
       <DemoCtaBar title="Need a booking flow or multi-branch storefront like this?" scopeId="web-app" />
       <p className="mt-6 text-center text-xs text-slate-600">Synthetic data only. No emails, SMS or payments are sent. Saved in this browser; Reset Demo restores the original dataset.</p>
